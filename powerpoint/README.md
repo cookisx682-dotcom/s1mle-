@@ -2,8 +2,8 @@
 
 **Súbor:** `Dychanie_zivocichov.pptx` – otvor v PowerPointe 2019 / 365 (prechod Morph).
 
-Príbeh: molekula kyslíka O₂ ťa prevedie cestou od vzduchu až do bunky.
-Animácie sa spúšťajú klikom; svietiace prvky pulzujú samé.
+Koncept „kamera“: jedno veľké plátno, Morph posúva kameru po tyrkysovej čiare. Na klik čiara vybehne z obrazu, ďalší klik = kamera ju nasleduje. Obsah len z učebnice.
+Ovládanie: klik → animácia + čiara vybehne, klik → presun kamery.
 
 Znovu vygenerovať: `python3 vytvor_grafiku.py && python3 vytvor_prezentaciu.py`
 
