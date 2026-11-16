@@ -498,8 +498,9 @@ for i, (q, ans) in enumerate(qs):
     qt = text(sl, 2.9, y, 8.4, 0.4, q, 16, WHITE, SANS)
     answers.append(text(sl, 2.9, y + 0.38, 8.4, 0.35, "→ " + ans, 13, ACCENT, SANS))
     a.rise(n, 600 + i * 110, 800, 0.03).rise(qt, 600 + i * 110, 800, 0.03)
-for ans in answers:
-    a.step("click").rise(ans, 0, 700, 0.02)
+a.step("click")
+for i, ans in enumerate(answers):
+    a.rise(ans, i * 120, 700, 0.02)
 a.build()
 
 out = os.path.join(HERE, "Dychanie_zivocichov.pptx")
