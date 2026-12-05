@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS2 Panel</title>
+<style>
+  :root {
+    --bg: #0d0f13; --card: #161a21; --card2: #1c212a; --line: #262c37;
+    --text: #e8ebf0; --muted: #8a93a3; --ct: #5aa9ff; --t: #f2a33a;
+    --good: #43d17a; --bad: #ff5a5a; --warn: #ffd34d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100vh; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 16px; }
+
+  /* top bar */
+  .top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 20px; }
+  .team-h { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .team-h.right { justify-content: flex-end; }
+  .team-h .tn { font-weight: 700; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .team-h .side { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
+  .score { font-size: 38px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .ct .score, .ct .tn { color: var(--ct); }
+  .t .score, .t .tn { color: var(--t); }
+  .mid { text-align: center; }
+  .timer { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .timer.bomb { color: var(--bad); }
+  .meta { color: var(--muted); font-size: 12px; }
+
+  .status { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin: 12px 2px; color: var(--muted); font-size: 12px; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--bad); margin-right: 6px; vertical-align: 1px; }
+  .dot.on { background: var(--good); }
+  .toggle { margin-left: auto; display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+  .switch { width: 34px; height: 20px; border-radius: 10px; background: var(--line); position: relative; transition: .15s; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--text); transition: .15s; }
+  .toggle.on .switch { background: var(--good); }
+  .toggle.on .switch::after { left: 17px; }
+
+  /* layout */
+  .main { display: grid; grid-template-columns: 1fr 1fr 340px; gap: 14px; }
+  .col h3 { font-size: 11px; letter-spacing: .1em; color: var(--muted); margin: 0 4px 8px; font-weight: 700; }
+
+  .p { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; transition: border-color .12s, background .12s; position: relative; }
+  .p:hover { background: var(--card2); }
+  .p.sel { border-color: var(--text); }
+  .p.obs::before { content: "KAMERA"; position: absolute; top: -7px; right: 10px; font-size: 9px; font-weight: 800; letter-spacing: .08em; background: var(--good); color: #000; padding: 1px 6px; border-radius: 4px; }
+  .p.dead { opacity: .4; }
+  .row1 { display: flex; align-items: center; gap: 8px; }
+  .slot { width: 20px; height: 20px; border-radius: 5px; background: var(--card2); color: var(--muted); font-size: 11px; font-weight: 700; display: grid; place-items: center; flex: none; }
+  .name { font-weight: 700; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .money { color: var(--good); font-variant-numeric: tabular-nums; font-weight: 600; }
+  .kda { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; min-width: 64px; text-align: right; }
+  .hp { height: 5px; background: var(--card2); border-radius: 3px; margin: 8px 0 6px; overflow: hidden; }
+  .hp i { display: block; height: 100%; border-radius: 3px; transition: width .25s; }
+  .ct .hp i { background: var(--ct); } .t .hp i { background: var(--t); }
+  .row2 { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .row2 .gun { color: var(--text); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chips { display: flex; gap: 3px; }
+  .chip { font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: var(--card2); color: var(--muted); }
+  .chip.c4 { background: var(--bad); color: #000; }
+  .chip.kit { background: var(--ct); color: #000; }
+  .rk { color: var(--warn); font-weight: 700; }
+
+  /* detail */
+  .detail { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; position: sticky; top: 16px; }
+  .d-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
+  .d-name { font-size: 20px; font-weight: 800; }
+  .d-team { font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+  .d-sub { color: var(--muted); font-size: 12px; margin-bottom: 14px; }
+  .big { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .big div { background: var(--card2); border-radius: 10px; padding: 8px 10px; }
+  .big b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+  .big span { font-size: 11px; color: var(--muted); }
+  .sec { font-size: 11px; letter-spacing: .1em; color: var(--muted); font-weight: 700; margin: 12px 0 6px; }
+  .inv div { display: flex; justify-content: space-between; padding: 7px 10px; border-radius: 8px; background: var(--card2); margin-bottom: 4px; font-size: 13px; }
+  .inv div.act { outline: 1px solid var(--text); }
+  .inv small { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 14px; font-size: 13px; }
+  .stats div { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+  .stats span { color: var(--muted); }
+  .empty { color: var(--muted); text-align: center; padding: 60px 20px; }
+  .btn { margin-top: 14px; width: 100%; padding: 10px; border-radius: 10px; border: 0; background: var(--text); color: var(--bg); font-weight: 700; cursor: pointer; font-size: 14px; }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--card2); border: 1px solid var(--line); padding: 8px 14px; border-radius: 10px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 1000px) {
+    .main { grid-template-columns: 1fr 1fr; }
+    .detail-col { grid-column: 1 / -1; order: -1; }
+    .detail { position: static; }
+  }
+  @media (max-width: 640px) {
+    .wrap { padding: 10px; }
+    .main { grid-template-columns: 1fr; }
+    .top { padding: 10px 12px; gap: 8px; }
+    .score { font-size: 28px; }
+    .team-h .tn { font-size: 13px; }
+    .team-h { gap: 8px; }
+    .timer { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="team-h ct" id="hCT"><div class="score">0</div><div><div class="tn">CT</div><div class="side">CT</div></div></div>
+    <div class="mid"><div class="timer" id="timer">--:--</div><div class="meta" id="meta">Čakám na CS2…</div></div>
+    <div class="team-h right t" id="hT"><div style="text-align:right"><div class="tn">T</div><div class="side">T</div></div><div class="score">0</div></div>
+  </div>
+
+  <div class="status">
+    <span><i class="dot" id="dGsi"></i><span id="tGsi">CS2 nepripojené</span></span>
+    <span><i class="dot" id="dCam"></i><span id="tCam">Kamera klikom nedostupná</span></span>
+    <label class="toggle on" id="camToggle"><span>Prepínať kameru klikom</span><span class="switch"></span></label>
+  </div>
+
+  <div class="main">
+    <div class="col"><h3 id="labCT">COUNTER-TERRORISTI</h3><div id="listCT"></div></div>
+    <div class="col"><h3 id="labT">TERRORISTI</h3><div id="listT"></div></div>
+    <div class="col detail-col"><div class="detail" id="detail"><div class="empty">Klikni na hráča</div></div></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const W = {
+  ak47:'AK-47', m4a1:'M4A4', m4a1_silencer:'M4A1-S', awp:'AWP', famas:'FAMAS', galilar:'Galil AR', aug:'AUG', sg556:'SG 553',
+  ssg08:'SSG 08', scar20:'SCAR-20', g3sg1:'G3SG1', mp9:'MP9', mac10:'MAC-10', mp7:'MP7', mp5sd:'MP5-SD', ump45:'UMP-45',
+  p90:'P90', bizon:'PP-Bizon', nova:'Nova', xm1014:'XM1014', mag7:'MAG-7', sawedoff:'Sawed-Off', m249:'M249', negev:'Negev',
+  glock:'Glock-18', hkp2000:'P2000', usp_silencer:'USP-S', p250:'P250', fiveseven:'Five-SeveN', tec9:'Tec-9', cz75a:'CZ75-Auto',
+  deagle:'Desert Eagle', revolver:'R8', elite:'Dual Berettas', taser:'Zeus x27', c4:'C4',
+  smokegrenade:'Smoke', flashbang:'Flash', hegrenade:'HE', molotov:'Molotov', incgrenade:'Incendiary', decoy:'Decoy',
+};
+const NADE = { smokegrenade:'S', flashbang:'F', hegrenade:'H', molotov:'M', incgrenade:'M', decoy:'D' };
+const wkey = (n) => String(n || '').replace(/^weapon_/, '');
+const wname = (n) => { const k = wkey(n); return W[k] || (k.startsWith('knife') || k.startsWith('bayonet') ? 'Nôž' : k); };
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const $ = (id) => document.getElementById(id);
+
+let data = null, pinned = null, camOn = localStorage.getItem('cam') !== '0';
+$('camToggle').classList.toggle('on', camOn);
+$('camToggle').onclick = (e) => { e.preventDefault(); camOn = !camOn; localStorage.setItem('cam', camOn ? '1' : '0'); $('camToggle').classList.toggle('on', camOn); };
+
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('show'), 1800); }
+
+function weapons(p) { return Object.values(p.weapons || {}); }
+function mainGun(p) {
+  const ws = weapons(p);
+  return ws.find((w) => w.state === 'active') || ws.find((w) => /Rifle|SniperRifle|Submachine|Shotgun|Machine/.test(w.type)) || ws.find((w) => w.type === 'Pistol');
+}
+
+function playerCard(sid, p, hs) {
+  const s = p.state || {}, m = p.match_stats || {};
+  const dead = !s.health;
+  const obs = data.state.player && data.state.player.steamid === sid;
+  const sel = currentSel() === sid;
+  const g = mainGun(p);
+  const chips = weapons(p).filter((w) => NADE[wkey(w.name)]).map((w) => `<span class="chip">${NADE[wkey(w.name)]}</span>`).join('')
+    + (weapons(p).some((w) => wkey(w.name) === 'c4') ? '<span class="chip c4">C4</span>' : '')
+    + (s.defusekit ? '<span class="chip kit">KIT</span>' : '');
+  return `<div class="p ${p.team === 'CT' ? 'ct' : 't'} ${dead ? 'dead' : ''} ${obs ? 'obs' : ''} ${sel ? 'sel' : ''}" data-sid="${esc(sid)}">
+    <div class="row1"><span class="slot">${esc(p.observer_slot ?? '')}</span><span class="name">${esc(p.name)}</span>
+      <span class="money">$${(s.money || 0).toLocaleString('sk')}</span><span class="kda">${m.kills ?? 0} / ${m.deaths ?? 0} / ${m.assists ?? 0}</span></div>
+    <div class="hp"><i style="width:${s.health || 0}%"></i></div>
+    <div class="row2"><span>${s.health || 0} HP</span><span>${s.armor ? (s.helmet ? 'K+H' : 'K') + ' ' + s.armor : ''}</span>
+      <span class="gun">${dead ? 'mŕtvy' : esc(g ? wname(g.name) : '')}</span>
+      ${s.round_kills ? `<span class="rk">${s.round_kills}K</span>` : ''}<span class="chips">${chips}</span></div>
+  </div>`;
+}
+
+function currentSel() {
+  const all = data?.state?.allplayers || {};
+  if (pinned && all[pinned]) return pinned;
+  return data?.state?.player?.steamid && all[data.state.player.steamid] ? data.state.player.steamid : null;
+}
+
+function renderDetail() {
+  const sid = currentSel();
+  const p = sid && data.state.allplayers[sid];
+  if (!p) { $('detail').innerHTML = '<div class="empty">Klikni na hráča</div>'; return; }
+  const s = p.state || {}, m = p.match_stats || {};
+  const rounds = Math.max(1, (data.state.map?.round || 0));
+  const kd = m.deaths ? (m.kills / m.deaths).toFixed(2) : (m.kills || 0).toFixed(2);
+  const hs = data.hs?.[sid];
+  const order = { Rifle: 0, SniperRifle: 0, 'Submachine Gun': 0, Shotgun: 0, 'Machine Gun': 0, Pistol: 1, Knife: 2, Taser: 2, Grenade: 3, C4: 4 };
+  const inv = weapons(p).slice().sort((a, b) => (order[a.type] ?? 5) - (order[b.type] ?? 5)).map((w) => {
+    const ammo = w.ammo_clip_max ? `${w.ammo_clip ?? 0} / ${w.ammo_reserve ?? 0}` : (w.type === 'Grenade' && w.ammo_reserve > 1 ? '×' + w.ammo_reserve : '');
+    return `<div class="${w.state === 'active' ? 'act' : ''}"><span>${esc(wname(w.name))}</span><small>${ammo}</small></div>`;
+  }).join('') + (s.defusekit ? '<div><span>Defuse kit</span><small></small></div>' : '');
+  const obs = data.state.player?.steamid === sid;
+  const teamName = p.team === 'CT' ? (data.state.map?.team_ct?.name || 'CT') : (data.state.map?.team_t?.name || 'T');
+  $('detail').innerHTML = `
+    <div class="d-head"><span class="d-name">${esc(p.name)}</span><span class="d-team" style="color:var(--${p.team === 'CT' ? 'ct' : 't'})">${esc(teamName)}</span></div>
+    <div class="d-sub">${obs ? 'Práve na kamere' : pinned ? 'Pripnutý – kamera je inde' : ''}${s.flashed ? ' · oslepený' : ''}${s.burning ? ' · horí' : ''}</div>
+    <div class="big">
+      <div><b style="color:${s.health ? 'var(--text)' : 'var(--bad)'}">${s.health || 0}</b><span>HP</span></div>
+      <div><b>${s.armor || 0}</b><span>${s.helmet ? 'kevlar + helma' : 'kevlar'}</span></div>
+      <div><b style="color:var(--good)">$${(s.money || 0).toLocaleString('sk')}</b><span>peniaze</span></div>
+    </div>
+    <div class="sec">INVENTÁR</div>
+    <div class="inv">${inv || '<div><span style="color:var(--muted)">prázdny</span><small></small></div>'}</div>
+    <div class="sec">ŠTATISTIKY</div>
+    <div class="stats">
+      <div><span>Kills</span><b>${m.kills ?? 0}</b></div><div><span>Deaths</span><b>${m.deaths ?? 0}</b></div>
+      <div><span>Assists</span><b>${m.assists ?? 0}</b></div><div><span>K/D</span><b>${kd}</b></div>
+      <div><span>Kills / kolo</span><b>${((m.kills || 0) / rounds).toFixed(2)}</b></div><div><span>HS %</span><b>${hs == null ? '–' : hs + '%'}</b></div>
+      <div><span>MVP</span><b>${m.mvps ?? 0}</b></div><div><span>Skóre</span><b>${m.score ?? 0}</b></div>
+      <div><span>Kills v kole</span><b>${s.round_kills || 0}</b></div><div><span>Hodnota výbavy</span><b>$${(s.equip_value || 0).toLocaleString('sk')}</b></div>
+    </div>
+    ${pinned ? '<button class="btn" id="unpin">Sledovať kameru</button>' : ''}`;
+  const u = $('unpin'); if (u) u.onclick = () => { pinned = null; render(); };
+}
+
+function fmt(sec) { sec = Math.max(0, Math.ceil(+sec || 0)); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+
+function render() {
+  const st = data?.state;
+  const live = data && Date.now() - data.lastUpdate < 15000 && st;
+  $('dGsi').classList.toggle('on', !!live);
+  $('tGsi').textContent = data?.demo ? 'DEMO režim' : live ? 'CS2 pripojené' : 'CS2 nepripojené – spusti zápas cez Watch';
+  const cam = data?.demo || data?.netcon || data?.xdotool;
+  $('dCam').classList.toggle('on', !!cam);
+  $('tCam').textContent = data?.demo ? 'Kamera: demo' : data?.netcon ? 'Kamera: konzola CS2' : data?.xdotool ? 'Kamera: xdotool' : 'Kamera klikom nedostupná (pozri README)';
+  if (!st) return;
+  const map = st.map || {};
+  const ct = map.team_ct || {}, t = map.team_t || {};
+  $('hCT').querySelector('.score').textContent = ct.score ?? 0;
+  $('hCT').querySelector('.tn').textContent = ct.name || 'Counter-Terrorists';
+  $('hT').querySelector('.score').textContent = t.score ?? 0;
+  $('hT').querySelector('.tn').textContent = t.name || 'Terrorists';
+  const pc = st.phase_countdowns || {};
+  const bomb = st.round?.bomb === 'planted' || pc.phase === 'bomb';
+  $('timer').textContent = fmt(pc.phase_ends_in);
+  $('timer').classList.toggle('bomb', bomb);
+  const phases = { live: 'kolo beží', freezetime: 'nákup', over: 'koniec kola', bomb: 'BOMBA POLOŽENÁ', defuse: 'DEFUSE', warmup: 'rozcvička', timeout_ct: 'timeout CT', timeout_t: 'timeout T', paused: 'pauza' };
+  $('meta').textContent = `${(map.name || '').replace(/^de_/, '')} · kolo ${(map.round ?? 0) + 1} · ${phases[pc.phase] || pc.phase || ''}`;
+
+  const all = st.allplayers || {};
+  const bySlot = (a, b) => (a[1].observer_slot || 10) - (b[1].observer_slot || 10);
+  const ents = Object.entries(all).sort(bySlot);
+  $('listCT').innerHTML = ents.filter(([, p]) => p.team === 'CT').map(([sid, p]) => playerCard(sid, p)).join('');
+  $('listT').innerHTML = ents.filter(([, p]) => p.team === 'T').map(([sid, p]) => playerCard(sid, p)).join('');
+  if (!ents.length) $('listCT').innerHTML = '<div class="empty">Žiadni hráči – musíš byť divák (Watch / GOTV), nie hráč.</div>';
+  renderDetail();
+}
+
+document.addEventListener('click', async (e) => {
+  const el = e.target.closest('.p'); if (!el) return;
+  const sid = el.dataset.sid, p = data.state.allplayers[sid];
+  if (camOn) {
+    pinned = null;
+    const r = await fetch('/spec', { method: 'POST', body: JSON.stringify({ steamid: sid, name: p.name, slot: p.observer_slot }) }).then((r) => r.json()).catch(() => ({ via: 'none' }));
+    if (r.via === 'none') { pinned = sid; toast('Kameru sa nepodarilo prepnúť – pozri README'); } else toast('Kamera → ' + p.name);
+  } else pinned = sid;
+  render();
+});
+
+function connect() {
+  const es = new EventSource('/events');
+  es.onmessage = (e) => { data = JSON.parse(e.data); render(); };
+  es.onerror = () => { es.close(); setTimeout(connect, 2000); };
+}
+connect();
+setInterval(render, 1000);
+</script>
+</body>
+</html>
