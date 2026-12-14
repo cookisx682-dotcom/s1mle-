@@ -49,6 +49,7 @@ FOCUS = {"mravce": (0.5, 0.55), "jelen": (0.4, 0.9), "slimak": (0.5, 0.75), "nez
 PAD = {"nezmar", "ploskula"}     # nezrezať – doplniť farbou pozadia
 ROT = {"nezmar": 90}             # nezmar položený na šírku
 CUTOUT = set()
+TITLE = "Regulácia tela živočíchov"
 prs = Presentation()
 prs.slide_width, prs.slide_height = Inches(W), Inches(H)
 BLANK = prs.slide_layouts[6]
@@ -519,5 +520,11 @@ for i, ans in enumerate(answers):
 a.build()
 
 out = os.path.join(HERE, "Regulacia_tela_zivocichov.pptx")
+import datetime as _dt
+cp = prs.core_properties
+cp.author = cp.last_modified_by = cp.comments = cp.keywords = cp.subject = cp.category = ""
+cp.title = TITLE
+cp.revision = 1
+cp.created = cp.modified = _dt.datetime.now()
 prs.save(out)
 print("Uložené:", out)

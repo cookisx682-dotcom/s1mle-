@@ -52,6 +52,7 @@ ASPECT = {"kon": 1.5, "dazdovka": PAIR, "larva": PAIR, "ryba": 515 / 388,
 FOCUS = {"kon": (0.3, 0.5), "dazdovka": (0.5, 0.55), "larva": (0.5, 0.45), "pluca": (0.5, 0.5),
          "zaba": (0.5, 0.3), "vtak": (0.5, 0.45), "delfin": (0.45, 0.5), "ryba": (0.5, 0.5)}
 
+TITLE = "Dýchanie živočíchov"
 prs = Presentation()
 prs.slide_width, prs.slide_height = Inches(W), Inches(H)
 BLANK = prs.slide_layouts[6]
@@ -504,5 +505,11 @@ for i, ans in enumerate(answers):
 a.build()
 
 out = os.path.join(HERE, "Dychanie_zivocichov.pptx")
+import datetime as _dt
+cp = prs.core_properties
+cp.author = cp.last_modified_by = cp.comments = cp.keywords = cp.subject = cp.category = ""
+cp.title = TITLE
+cp.revision = 1
+cp.created = cp.modified = _dt.datetime.now()
 prs.save(out)
 print("Uložené:", out)
