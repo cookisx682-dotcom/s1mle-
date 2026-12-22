@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<title>Superšach</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173f45">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#173f45;--panel:#205059;--line:#3a6d76;--ink:#f3f8f6;--soft:#b5d0d0;--hot:#ff7d5c;--dark:#0f2b30;--sqL:#eef4f1;--sqD:#6fa5a4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,p{margin:0}
+h1{font-size:40px;line-height:1.05;font-weight:700}
+h2{font-size:24px;line-height:1.15;font-weight:700}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+[hidden]{display:none!important}
+.btn{min-height:48px;padding:10px 20px;border-radius:12px;background:var(--panel);font-weight:500}
+.btn.main{background:var(--hot);color:var(--dark);font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+#setup{max-width:760px;margin:auto;padding:28px 16px 32px;display:grid;gap:22px}
+.top{display:flex;align-items:center;gap:16px}
+.top svg{width:76px;height:76px;flex:none}
+#logo{flex:none;line-height:0}.top p{color:var(--soft)}
+.opts{display:grid;gap:14px}
+fieldset{border:0;margin:0;padding:0}
+legend{padding:0 0 8px;color:var(--soft)}
+.seg{display:flex;background:var(--dark);border-radius:12px;padding:4px}
+.seg button{flex:1;min-height:44px;border-radius:9px;padding:4px 6px;font-size:15px}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--dark);font-weight:500}
+.who{display:flex;align-items:center;gap:12px}
+.who svg{width:48px;height:48px}
+.who p{color:var(--soft)}
+#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#cards button{text-align:left;background:var(--panel);border-radius:14px;padding:14px;display:grid;gap:6px;align-content:start;border:2px solid transparent}
+#cards b{display:flex;align-items:center;gap:8px;font-weight:700}
+#cards span{font-size:14px;color:var(--soft);line-height:1.4}
+#cards [aria-pressed=true]{background:var(--ink);color:var(--dark);border-color:var(--hot)}
+#cards [aria-pressed=true] span{color:#39565a}
+.foot{display:flex;gap:10px;position:sticky;bottom:0;background:var(--bg);padding-block:12px}
+.foot .main{flex:1}
+
+#game{--size:min(100vw - 16px,100dvh - 322px,720px);height:100%;min-height:560px;display:grid;justify-content:center;align-content:center;gap:8px;grid-template-columns:var(--size);grid-template-areas:"bar" "far" "board" "near" "msg"}
+.bar{grid-area:bar;display:flex;align-items:center;gap:4px}
+.bar strong{flex:1;font-size:18px;padding-left:4px}
+.bar button{width:44px;height:44px;display:grid;place-items:center;border-radius:12px}
+.bar button:disabled{opacity:.35}
+.side{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;background:var(--panel);border-radius:14px;padding:8px 10px;opacity:.72;transition:opacity .2s}
+.side.on{opacity:1;box-shadow:inset 0 0 0 2px var(--hot)}
+.far{grid-area:far}.near{grid-area:near}
+.name{display:flex;align-items:center;gap:8px;font-weight:500;white-space:nowrap}
+.lost{display:flex;overflow:hidden;background:#8fb9b8;border-radius:7px;padding:1px 9px 1px 2px}.lost:empty{display:none}
+.lost svg{width:18px;height:18px;margin-right:-7px;flex:none}
+.clock{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;min-height:24px;line-height:24px}
+.pows{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pows button{min-height:44px;background:var(--bg);border-radius:10px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:14px;font-weight:500;padding:4px}
+.pows svg.i{width:20px;height:20px}
+.pows .out{opacity:.4;text-decoration:line-through}
+.pows [aria-pressed=true]{background:var(--hot);color:var(--dark)}
+.pows small{font-size:13px;opacity:.8}
+#msg{grid-area:msg;min-height:62px;display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;line-height:1.3;padding:0 6px}
+#msg.alert{color:#ffc2b0;font-weight:500}
+#log{display:none}
+
+#board{grid-area:board;position:relative;width:var(--size);height:var(--size);border-radius:10px;overflow:hidden;background:var(--sqD);user-select:none;-webkit-user-select:none}
+.sq{position:absolute;width:12.5%;height:12.5%;border-radius:0}
+.sq.l{background:var(--sqL)}
+.sq:focus-visible{outline-offset:-4px;z-index:3}
+.sq i{position:absolute;font:500 clamp(10px,1.7vmin,13px)/1 Rubik,sans-serif;color:#2c5e62;pointer-events:none}
+.sq .f{right:3px;bottom:3px}.sq .r{left:3px;top:3px}
+.sq.last{background:#f6d98b}.sq.last:not(.l){background:#d9b660}
+.sq.sel{background:#ffab93}
+.sq.chk{background:#f0563a}
+.sq.move::after{content:"";position:absolute;inset:35%;border-radius:50%;background:#0f2b3099}
+.sq.cap::after{content:"";position:absolute;inset:5%;border-radius:50%;border:max(4px,.7vmin) solid #0f2b3099}
+.sq.tgt::before{content:"";position:absolute;inset:0;background:#ff7d5c66;box-shadow:inset 0 0 0 3px #ff7d5c}
+.pc,.fx{position:absolute;width:12.5%;height:12.5%;pointer-events:none}
+.pc{transition:left .2s ease-out,top .2s ease-out;z-index:2}
+.pc>svg,.fx>svg{width:100%;height:100%;display:block}
+.fx{z-index:1}.fx.up{z-index:4}
+.fx b{position:absolute;right:4%;top:4%;min-width:18px;height:18px;border-radius:9px;background:var(--dark);color:#fff;font:700 13px/18px Rubik,sans-serif;text-align:center}
+.opp .pc.b>svg,.opp .far{transform:rotate(180deg)}
+.opp #msg.flip{transform:rotate(180deg)}
+.pop{animation:pop .5s ease-out forwards}
+.pop.boom{width:37.5%;height:37.5%;margin:-12.5%}
+@keyframes pop{0%{transform:scale(.3);opacity:1}60%{opacity:1}100%{transform:scale(1.15);opacity:0}}
+
+dialog{border:0;border-radius:18px;background:var(--ink);color:var(--dark);padding:24px;width:min(420px,calc(100vw - 32px));max-height:88dvh;overflow:auto}
+dialog::backdrop{background:#0b2226b3}
+dialog .in{display:grid;gap:14px}
+dialog .btn{background:#d5e3e0}
+dialog .btn.main{background:var(--hot)}
+dialog .seg button{color:var(--ink)}dialog .seg [aria-pressed=true]{color:var(--dark)}
+dialog legend{color:#39565a}
+dialog dl{margin:0;display:grid;gap:10px}dialog dt{font-weight:700}dialog dd{margin:0;color:#39565a}
+.pick{display:flex;gap:8px;justify-content:center}
+.pick button{width:76px;height:76px;border-radius:12px;background:var(--sqD);padding:4px}
+@media(max-width:379px){.pows button{font-size:13px;gap:3px}.pows svg.i{width:17px;height:17px}}
+@media(min-width:900px){
+ #game{--size:min(100dvh - 48px,100vw - 420px,820px);grid-template-columns:var(--size) 340px;grid-template-rows:auto auto minmax(0,1fr) auto auto;height:100%;padding-block:24px;column-gap:24px;grid-template-areas:"board bar" "board far" "board log" "board msg" "board near"}
+ #log{grid-area:log;display:block;overflow:auto;margin:0;padding:4px 10px;list-style:none;color:var(--soft)}
+ #log li{display:grid;grid-template-columns:32px 1fr 1fr;padding:3px 0;font-size:15px}
+ #cards{grid-template-columns:repeat(4,minmax(0,1fr))}#setup{max-width:1000px}
+ .opts{grid-template-columns:1fr 1.4fr}
+}
+@media(prefers-reduced-motion:reduce){.pc{transition:none}.pop{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<main id="setup">
+  <div class="top"><span id="logo"></span><div><h1>Superšach</h1><p>Šach pre dvoch na jednom mobile. Každý má 3 schopnosti.</p></div></div>
+  <button class="btn main" id="resume" hidden>Pokračovať v rozohranej partii</button>
+  <div class="opts">
+    <fieldset><legend>Čas na hráča</legend><div class="seg" data-opt="time"><button data-v="0">Bez času</button><button data-v="5">5 minút</button><button data-v="10">10 minút</button></div></fieldset>
+    <fieldset><legend>Ako sedíte</legend><div class="seg" data-opt="view"><button data-v="side">Vedľa seba</button><button data-v="opp">Oproti sebe</button><button data-v="turn">Otáčať dosku</button></div></fieldset>
+  </div>
+  <div class="who"><span id="whoP"></span><div><h2 id="whoT"></h2><p id="whoS"></p></div></div>
+  <div id="cards"></div>
+  <div class="foot"><button class="btn" id="back">Späť</button><button class="btn main" id="next"></button></div>
+</main>
+
+<main id="game" hidden>
+  <div class="bar"><strong>Superšach</strong>
+    <button id="undo" aria-label="Vrátiť späť"><svg class="i" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-4"/></svg></button>
+    <button id="snd" aria-label="Zvuk"></button>
+    <button id="menuB" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+  <section class="side" id="sb"></section>
+  <div id="board"></div>
+  <section class="side" id="sw"></section>
+  <div id="msg" role="status"></div>
+  <ol id="log"></ol>
+</main>
+<dialog id="dlg"><div class="in" id="dlgIn"></div></dialog>
+
+<script src="engine.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i);
+const SHAPE = {
+  p: '<circle cx="50" cy="33" r="13"/><path d="M36 48h28l-5 7c1 11 5 17 10 23H31c5-6 9-12 10-23z"/>',
+  r: '<path d="M30 20h10v8h5v-8h10v8h5v-8h10v20l-7 6 3 32H34l3-32-7-6z"/><path class="d" d="M37 46h26"/>',
+  n: '<path d="M33 78c-1-17 14-22 14-34-5 5-12 9-18 11l-6-9 13-19 5-13 8 7c18 2 28 17 26 57z"/><circle class="e" cx="43" cy="33" r="3"/>',
+  b: '<circle cx="50" cy="16" r="5"/><path d="M50 21c12 9 17 18 14 28-1 5-4 7-6 9l7 20H35l7-20c-2-2-5-4-6-9-3-10 2-19 14-28z"/><path class="d" d="M52 42l7-11M40 58h20"/>',
+  q: '<path d="M32 78 22 34l14 12 4-22 10 20 10-20 4 22 14-12-10 44z"/><circle cx="22" cy="30" r="5"/><circle cx="40" cy="20" r="5"/><circle cx="60" cy="20" r="5"/><circle cx="78" cy="30" r="5"/><path class="d" d="M33 67h34"/>',
+  k: '<path d="M46 10h8v7h7v8h-7v9h-8v-9h-7v-8h7z"/><path d="M33 78c-6-10-15-18-13-29 2-12 20-17 30-5 10-12 28-7 30 5 2 11-7 19-13 29z"/><path class="d" d="M50 46v18M34 68h32"/>'
+};
+const piece = (c, t) => {
+  const [f, k, d] = c === 'w' ? ['#fff', '#143a40', '#143a40'] : ['#18343a', '#0a1a1d', '#b9d5d3'];
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="${f}" stroke="${k}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">${SHAPE[t].replace(/class="d"/g, `fill="none" stroke="${d}"`).replace(/class="e"/g, `fill="${d}" stroke="none"`)}<rect x="24" y="78" width="52" height="11" rx="4"/></g></svg>`;
+};
+const ICON = {
+  blesk: 'M13 2 5 13h6l-1 9 9-12h-6z', bomba: 'M10 8a7 7 0 1 0 .1 0M14 9l3-3M17 6c0-3 4-3 4 0',
+  stit: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z', mur: 'M3 5h18v14H3zM3 10h18M3 14.5h18M12 5v5M7 10v4.5M16 10v4.5M12 14.5V19',
+  teleport: 'M12 3v11M8 10l4 4 4-4M5 15c-4 5 18 5 14 0', vymena: 'M4 8h15l-4-4M20 16H5l4 4',
+  lad: 'M12 2v20M3.5 7l17 10M20.5 7l-17 10M9.5 4 12 6.5 14.5 4M9.5 20l2.5-2.5 2.5 2.5', ozivenie: 'M12 21C2 14 3 5 8 5c2 0 3 1 4 3 1-2 2-3 4-3 5 0 6 9-4 16zM12 11v5M9.5 13.5h5'
+};
+const icon = id => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[id]}"/></svg>`;
+const FX = {
+  mur: '<svg viewBox="0 0 100 100"><rect x="6" y="14" width="88" height="74" rx="5" fill="#b8492f"/><path d="M6 39h88M6 63h88M50 14v25M28 39v24M72 39v24M50 63v25" stroke="#f7d5c8" stroke-width="5"/></svg>',
+  bomba: '<svg viewBox="0 0 100 100"><path d="M60 34 72 20q10-8 14 3" fill="none" stroke="#7a4a1e" stroke-width="5"/><circle cx="87" cy="25" r="6" fill="#ff7d5c"/><circle cx="46" cy="58" r="29" fill="#0f2b30"/><path d="M29 50q4-10 14-12" fill="none" stroke="#9cc3c2" stroke-width="5" stroke-linecap="round"/></svg>',
+  sh: '<svg viewBox="0 0 100 100"><path d="M50 5 91 18v31c0 24-19 39-41 47C28 88 9 73 9 49V18z" fill="#ffd25e40" stroke="#e59b12" stroke-width="5"/></svg>',
+  ice: '<svg viewBox="0 0 100 100"><path d="M18 8 84 5l11 25-4 58-38 8-46-9L4 32z" fill="#8fdcffa0" stroke="#2b9fd4" stroke-width="4"/><path d="M20 28 36 16M18 44l28-24M70 82l14-14" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>'
+};
+const POP = {
+  zap: '<svg viewBox="0 0 100 100"><path d="M58 2 22 54h24l-8 44 42-58H54z" fill="#ffd25e" stroke="#c77a00" stroke-width="4"/></svg>',
+  boom: '<svg viewBox="0 0 100 100"><path d="M50 2 61 26 86 14 76 39l22 11-22 11 10 25-25-12-11 24-11-24-25 12 10-25L2 50l22-11L14 14l25 12z" fill="#ff7d5c"/><circle cx="50" cy="50" r="20" fill="#ffe08a"/></svg>',
+  ring: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#ff7d5c" stroke-width="8"/></svg>'
+};
+$('logo').innerHTML = `<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#ff7d5c"/><g transform="translate(-6 0)">${piece('w', 'n')}</g><path d="M80 10 62 40h12l-5 24 22-32H79z" fill="#ffe08a" stroke="#143a40" stroke-width="3" stroke-linejoin="round"/></svg>`;
+
+const SIDE = { w: 'Biely', b: 'Čierny' }, LET = { p: '', n: 'J', b: 'S', r: 'V', q: 'D', k: 'K' };
+const NAME = { p: 'pešiak', n: 'jazdec', b: 'strelec', r: 'veža', q: 'dáma', k: 'kráľ' };
+const sqName = q => 'abcdefgh'[q & 7] + (8 - (q >> 3));
+const store = { get(k) { try { return JSON.parse(localStorage.getItem('supersach.' + k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem('supersach.' + k, JSON.stringify(v)); } catch {} } };
+
+let opt = { time: 0, view: 'side', sound: true, ...store.get('opt') };
+let picks = { w: [], b: [] }, step = 'w';
+let g = null;                     // { s, hist, log, clk, over }
+let sel = -1, power = null, pfrom = null, marks = {}, acts = [], st = {}, tickAt = 0;
+
+/* ---------- zvuk ---------- */
+let ac;
+function sound(k) {
+  if (!opt.sound) return;
+  try {
+    ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+    const [type, a, b, len, vol] = { move: ['triangle', 320, 180, .09, .25], take: ['triangle', 210, 80, .16, .35], power: ['sine', 380, 980, .28, .16], zap: ['sawtooth', 1300, 90, .25, .12], boom: ['square', 130, 28, .5, .2], end: ['sine', 520, 780, .5, .2] }[k];
+    const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime;
+    o.type = type; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + len);
+    v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(.001, t + len);
+    o.connect(v).connect(ac.destination); o.start(); o.stop(t + len);
+  } catch {}
+}
+
+/* ---------- výber pred zápasom ---------- */
+function setup() {
+  $('setup').hidden = false; $('game').hidden = true;
+  const old = store.get('game');
+  $('resume').hidden = !(old && !old.over && step === 'w');
+  segs();
+  $('whoP').innerHTML = piece(step, 'k');
+  $('whoT').textContent = SIDE[step] + ' si vyberá schopnosti';
+  $('whoS').textContent = step === 'b' ? 'Biely má: ' + picks.w.map(i => POWERS[i].name).join(', ') : 'Vyber tri. Potom vyberá čierny.';
+  $('cards').innerHTML = Object.entries(POWERS).map(([id, p]) => `<button data-id="${id}" aria-pressed="${picks[step].includes(id)}"><b>${icon(id)}${p.name}</b><span>${p.info}</span><span>${p.group}, ${p.uses}× za partiu</span></button>`).join('');
+  const n = picks[step].length;
+  $('back').hidden = step === 'w';
+  $('next').disabled = n < 3;
+  $('next').textContent = n < 3 ? `Vybrané ${n} z 3` : step === 'w' ? 'Ďalej, vyberá čierny' : 'Začať partiu';
+}
+function segs() {
+  document.querySelectorAll('.seg').forEach(d => d.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(opt[d.dataset.opt]) === b.dataset.v)));
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.seg button'); if (!b) return;
+  const k = b.parentNode.dataset.opt;
+  opt[k] = k === 'time' ? +b.dataset.v : b.dataset.v;
+  store.set('opt', opt); segs(); if (g && !$('game').hidden) draw();
+});
+$('cards').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const l = picks[step], i = l.indexOf(b.dataset.id);
+  if (i >= 0) l.splice(i, 1); else { if (l.length === 3) l.shift(); l.push(b.dataset.id); }
+  setup(); $('cards').querySelector(`[data-id=${b.dataset.id}]`).focus({ preventScroll: true });
+};
+$('back').onclick = () => { step = 'w'; setup(); };
+$('next').onclick = () => {
+  if (step === 'w') { step = 'b'; setup(); scrollTo(0, 0); return; }
+  start();
+};
+$('resume').onclick = () => { g = store.get('game'); open(); };
+function start() {
+  g = { s: newState(picks.w, picks.b), hist: [], log: [], over: null, clk: opt.time ? { w: opt.time * 6e4, b: opt.time * 6e4 } : null };
+  open(); save();
+}
+function open() {
+  $('setup').hidden = true; $('game').hidden = false; scrollTo(0, 0);
+  $('board').querySelectorAll('.pc').forEach(n => n.remove());
+  tickAt = Date.now(); clear(); draw();
+  if (g.over) ending();
+}
+const save = () => store.set('game', g && { ...g, hist: g.hist.slice(-40) });
+
+/* ---------- kreslenie ---------- */
+const flipped = () => opt.view === 'turn' && g.s.turn === 'b';
+const place = (el, q) => { const v = flipped() ? 63 - q : q; el.style.left = (v & 7) * 12.5 + '%'; el.style.top = (v >> 3) * 12.5 + '%'; };
+for (let q = 0; q < 64; q++) {
+  const b = document.createElement('button'); b.dataset.q = q; $('board').append(b);
+}
+const squares = [...$('board').children];
+
+function draw() {
+  const s = g.s, flip = flipped(), bd = $('board');
+  st = status(s);
+  $('game').classList.toggle('opp', opt.view === 'opp');
+  const chk = st.check ? kingOf(s, s.turn) : -1;
+  squares.forEach((el, q) => {
+    const p = s.b[q], m = marks[q];
+    place(el, q);
+    el.className = 'sq' + (((q >> 3) + q) % 2 ? '' : ' l') + (s.last.includes(q) ? ' last' : '') + (q === chk ? ' chk' : '') + (q === sel ? ' sel' : '') + (m ? ' ' + m : '');
+    const v = flip ? 63 - q : q;
+    el.innerHTML = ((v & 7) === 0 ? `<i class="r">${8 - (q >> 3)}</i>` : '') + (v > 55 ? `<i class="f">${'abcdefgh'[q & 7]}</i>` : '');
+    const f = s.fx.find(f => f.q === q);
+    el.setAttribute('aria-label', sqName(q) + (p ? `, ${p.c === 'w' ? 'biela farba' : 'čierna farba'}, ${NAME[p.t]}` : f ? ', ' + POWERS[f.k].name : '') + (m ? ', možný cieľ' : ''));
+  });
+  const seen = new Set();
+  s.b.forEach((p, q) => {
+    if (!p) return;
+    const id = 'p' + p.id + p.t; seen.add(id);
+    let el = $(id);
+    if (!el) { el = document.createElement('div'); el.id = id; el.className = 'pc ' + p.c; el.innerHTML = piece(p.c, p.t); bd.append(el); }
+    place(el, q);
+  });
+  bd.querySelectorAll('.pc').forEach(el => seen.has(el.id) || el.remove());
+  bd.querySelectorAll('.fx:not(.pop)').forEach(n => n.remove());
+  const fx = (k, q, n, up) => { const el = document.createElement('div'); el.className = 'fx' + (up ? ' up' : ''); el.innerHTML = FX[k] + `<b>${n}</b>`; place(el, q); bd.append(el); };
+  s.fx.forEach(f => fx(f.k, f.q, f.n));
+  s.b.forEach((p, q) => { if (p?.sh) fx('sh', q, p.sh, true); if (p?.ice) fx('ice', q, p.ice, true); });
+  panel('w'); panel('b'); clocks();
+  $('sw').className = 'side ' + (flip ? 'far' : 'near') + (s.turn === 'w' && !g.over ? ' on' : '');
+  $('sb').className = 'side ' + (flip ? 'near' : 'far') + (s.turn === 'b' && !g.over ? ' on' : '');
+  $('undo').disabled = !g.hist.length;
+  $('snd').innerHTML = `<svg class="i" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z${opt.sound ? 'M16.5 9q2.5 3 0 6M19 6.5q5 5.5 0 11' : 'M17 9.5l5 5M22 9.5l-5 5'}"/></svg>`;
+  $('snd').setAttribute('aria-pressed', opt.sound);
+  message();
+  const rows = []; g.log.forEach(l => { (rows[l.n >> 1] ||= ['', ''])[l.n & 1] += (rows[l.n >> 1][l.n & 1] ? ' ' : '') + l.t; });
+  $('log').innerHTML = rows.map((r, i) => `<li><span>${i + 1}.</span><span>${r[0]}</span><span>${r[1]}</span></li>`).join('');
+  $('log').scrollTop = 1e6;
+}
+function panel(c) {
+  const s = g.s;
+  $('s' + c).innerHTML = `<div class="name">${SIDE[c]}<span class="lost" aria-label="Stratené figúrky: ${s.dead[c].length}">${[...s.dead[c]].sort((a, b) => 'qrbnp'.indexOf(a) - 'qrbnp'.indexOf(b)).map(t => piece(c, t)).join('')}</span></div><div class="clock" id="c${c}"></div><div class="pows">` +
+    Object.entries(s.pw[c]).map(([id, n]) => `<button data-id="${id}" data-c="${c}" class="${n ? '' : 'out'}" aria-pressed="${power === id && s.turn === c}">${icon(id)}${POWERS[id].name}${n > 1 ? `<small>${n}×</small>` : ''}</button>`).join('') + '</div>';
+}
+function clocks() {
+  for (const c of 'wb') { const t = g.clk && Math.max(0, Math.ceil(g.clk[c] / 1000)); $('c' + c).textContent = g.clk ? `${t / 60 | 0}:${String(t % 60).padStart(2, '0')}` : ''; }
+}
+function message(t, alert) {
+  const s = g.s, m = $('msg');
+  if (!t) {
+    const who = SIDE[s.turn];
+    if (g.over) t = g.over.title;
+    else if (power) t = pfrom !== null ? POWERS[power].ask2 : POWERS[power].ask;
+    else if (st.save) { t = `${st.check ? 'Šach!' : 'Žiadny ťah!'} ${who}, zachráni ťa už iba schopnosť.`; alert = true; }
+    else if (st.check) { t = `Šach! ${who} musí brániť kráľa.`; alert = true; }
+    else t = s.used ? `${who}: schopnosť použitá, teraz ťahaj.` : `${who} je na ťahu.`;
+  }
+  m.textContent = t; m.className = (alert ? 'alert' : '') + (s.turn === 'b' ? ' flip' : '');
+}
+function pops(ev) {
+  for (const e of ev) {
+    if (e.k === 'take' || e.k === 'burn') continue;
+    const el = document.createElement('div');
+    el.className = 'fx up pop' + (e.k === 'boom' ? ' boom' : ''); el.innerHTML = POP[e.k] || POP.ring;
+    place(el, e.q); $('board').append(el); setTimeout(() => el.remove(), 550);
+  }
+}
+
+/* ---------- hranie ---------- */
+function clear() { sel = -1; power = null; pfrom = null; marks = {}; acts = []; }
+function commit(s, text) {
+  g.hist.push({ s: { ...g.s, ev: [] }, clk: g.clk && { ...g.clk }, log: g.log.length });
+  g.log.push({ n: g.s.n, t: text });
+  g.s = s; clear(); draw(); pops(s.ev);
+  const has = k => s.ev.some(e => e.k === k);
+  sound(has('boom') ? 'boom' : has('zap') ? 'zap' : s.used ? 'power' : has('take') ? 'take' : 'move');
+  if (!s.used) {
+    const key = keyOf(s), same = g.hist.filter(h => !h.s.used && keyOf(h.s) === key).length;
+    const o = st.over || (same >= 2 ? '3x' : null);
+    if (o) finish(o === 'mat' ? { title: `Mat! Vyhráva ${SIDE[other(s.turn)].toLowerCase()}.`, sub: 'Kráľ nemá kam ujsť a nepomôže ani schopnosť.' }
+      : { title: 'Remíza', sub: { pat: 'Pat: hráč na ťahu nemá žiadny platný ťah.', 50: '50 ťahov bez brania, ťahu pešiakom a schopnosti.', malo: 'Na mat už nie je dosť figúrok.', '3x': 'Rovnaká pozícia nastala trikrát.' }[o] });
+  }
+  save();
+}
+function finish(o) { g.over = o; clear(); draw(); sound('end'); save(); setTimeout(ending, 700); }
+
+squares.forEach((el, q) => el.onclick = () => {
+  if (g.over) return;
+  const s = g.s;
+  if (power) return aim(q);
+  if (sel >= 0 && marks[q]) {
+    const ms = legalFrom(s, sel).filter(m => m.to === q);
+    if (ms[0].promo) return choose('Na čo sa pešiak zmení?', ms.map(m => m.promo), t => doMove(ms.find(m => m.promo === t)));
+    return doMove(ms[0]);
+  }
+  const p = s.b[q], again = q === sel;
+  clear();
+  let note, warn = false;
+  if (p && p.c === s.turn && !again) {
+    const ms = legalFrom(s, q);
+    if (ms.length) { sel = q; ms.forEach(m => marks[m.to] = s.b[m.to] || m.epq !== undefined ? 'cap' : 'move'); }
+    else { warn = true; note = p.ice ? 'Táto figúrka je zmrazená.' : s.tired.includes(q) ? 'Práve sa premiestnila, ťahaj inou figúrkou.' : st.check ? 'Táto figúrka kráľa neochráni.' : 'Táto figúrka teraz nemá ťah.'; }
+  }
+  draw(); if (note) message(note, warn);
+});
+function doMove(m) {
+  const s = g.s, p = s.b[m.from], n = play(s, m), z = status(n);
+  commit(n, (m.rook ? (m.rook[0] & 7 ? '0-0' : '0-0-0') : LET[p.t] + sqName(m.from) + (s.b[m.to] || m.epq !== undefined ? '×' : '–') + sqName(m.to) + (m.promo ? LET[m.promo] : '')) + (z.over === 'mat' ? '#' : z.check ? '+' : ''));
+}
+function aim(q) {
+  if (!marks[q]) { const id = power; clear(); draw(); return message(`${POWERS[id].name} zrušená. ${SIDE[g.s.turn]} je na ťahu.`); }
+  const two = POWERS[power].ask2;
+  if (two && pfrom === null) { pfrom = q; sel = q; return target(); }
+  const a = acts.find(a => a.to === q && (!two || a.from === pfrom));
+  commit(usePower(g.s, a), `[${POWERS[a.id].name} ${sqName(q)}]`);
+}
+function target() {
+  marks = {};
+  const two = POWERS[power].ask2;
+  acts.forEach(a => { if (!two || pfrom !== null) { if (!two || a.from === pfrom) marks[a.to] = 'tgt'; } else marks[a.from] = 'tgt'; });
+  draw();
+}
+$('game').addEventListener('click', e => {
+  const b = e.target.closest('.pows button'); if (!b) return;
+  const { id, c } = b.dataset, P = POWERS[id], s = g.s;
+  if (g.over || c !== s.turn || !s.pw[c][id]) return message(`${P.name}: ${P.info}${c === s.turn && !g.over ? ' Už použité.' : ''}`);
+  if (s.used) return message('V jednom ťahu môžeš použiť iba jednu schopnosť. Teraz ťahaj.', true);
+  if (power === id) { clear(); return draw(); }
+  clear(); acts = actions(s, id);
+  if (!acts.length) { draw(); return message(id === 'ozivenie' && !s.dead[c].some(t => t !== 'q') ? 'Zatiaľ nemáš koho oživiť.' : `${P.name} sa teraz nedá použiť.`, true); }
+  power = id;
+  if (id === 'ozivenie') return choose('Koho oživíš?', [...new Set(acts.map(a => a.from))], t => { pfrom = t; target(); }, () => { clear(); draw(); });
+  target();
+});
+$('undo').onclick = () => {
+  const h = g.hist.pop(); if (!h) return;
+  g.s = h.s; g.clk = h.clk; g.log.length = h.log; g.over = null; tickAt = Date.now();
+  clear(); draw(); save();
+};
+$('snd').onclick = () => { opt.sound = !opt.sound; store.set('opt', opt); draw(); sound('move'); };
+
+setInterval(() => {
+  if (!g || $('game').hidden) return;
+  const now = Date.now(), d = now - tickAt; tickAt = now;
+  if (!g.clk || g.over || !g.s.n || $('dlg').dataset.pause) return;
+  const c = g.s.turn; g.clk[c] -= d; clocks();
+  if (g.clk[c] <= 0) {
+    if ($('dlg').open) $('dlg').close();
+    const bare = !g.s.b.some(p => p && p.c !== c && p.t !== 'k');
+    finish(bare ? { title: 'Remíza', sub: `${SIDE[c]} nemá čas, ale súperovi zostal iba kráľ.` } : { title: `Čas vypršal. Vyhráva ${SIDE[other(c)].toLowerCase()}.`, sub: `${SIDE[c]} nestihol dohrať.` });
+  }
+}, 200);
+addEventListener('pagehide', () => g && save());
+
+/* ---------- okná ---------- */
+const dlg = $('dlg');
+dlg.addEventListener('close', () => { delete dlg.dataset.pause; });
+function show(html, on) {
+  $('dlgIn').innerHTML = html; dlg.oncancel = null;
+  $('dlgIn').onclick = e => { const b = e.target.closest('[data-a]'); if (b) { dlg.close(); on(b.dataset.a); } };
+  if (!dlg.open) dlg.showModal();
+}
+function choose(title, list, on, cancel) {
+  show(`<h2>${title}</h2><div class="pick">${list.map(t => `<button data-a="${t}" aria-label="${NAME[t]}">${piece(g.s.turn, t)}</button>`).join('')}</div><button class="btn" data-a="x">Zrušiť</button>`, a => a === 'x' ? cancel?.() : on(a));
+  dlg.oncancel = () => cancel?.();
+}
+function fresh() { g = null; store.set('game', null); step = 'w'; picks = { w: [], b: [] }; setup(); scrollTo(0, 0); }
+function rematch() { picks = { w: Object.keys(g.s.pw.w), b: Object.keys(g.s.pw.b) }; start(); }
+function ending() {
+  if (!g?.over || dlg.open) return;
+  show(`<h2>${g.over.title}</h2><p>${g.over.sub}</p><button class="btn main" data-a="r">Odveta s rovnakými schopnosťami</button><button class="btn" data-a="n">Vybrať nové schopnosti</button><button class="btn" data-a="x">Pozrieť dosku</button>`, a => a === 'r' ? rematch() : a === 'n' && fresh());
+}
+$('menuB').onclick = () => {
+  dlg.dataset.pause = 1;
+  show(`<h2>Menu</h2><button class="btn main" data-a="x">Pokračovať</button><button class="btn" data-a="h">Pravidlá a schopnosti</button>${g.over ? '' : `<button class="btn" data-a="v">${SIDE[g.s.turn]} sa vzdáva</button>`}<button class="btn" data-a="n">Nová partia</button><fieldset><legend>Ako sedíte</legend><div class="seg" data-opt="view"><button data-v="side">Vedľa seba</button><button data-v="opp">Oproti sebe</button><button data-v="turn">Otáčať dosku</button></div></fieldset>`, a => {
+    if (a === 'h') setTimeout(rules);
+    if (a === 'n') setTimeout(() => show('<h2>Začať novú partiu?</h2><p>Táto partia sa zahodí.</p><button class="btn main" data-a="y">Nová partia</button><button class="btn" data-a="x">Späť do hry</button>', b => b === 'y' && fresh()));
+    if (a === 'v') setTimeout(() => show(`<h2>${SIDE[g.s.turn]} sa vzdáva?</h2><button class="btn main" data-a="y">Áno, vzdať</button><button class="btn" data-a="x">Späť do hry</button>`, b => b === 'y' && finish({ title: `Vyhráva ${SIDE[other(g.s.turn)].toLowerCase()}.`, sub: `${SIDE[g.s.turn]} sa vzdal.` })));
+  });
+  segs();
+};
+function rules() {
+  dlg.dataset.pause = 1;
+  show(`<h2>Pravidlá</h2><p>Platí normálny šach: rošáda, branie mimochodom, premena pešiaka, mat aj pat.</p><p>Pred ťahom môžeš použiť jednu schopnosť a potom normálne ťaháš. Schopnosťou sa nedá dať šach ani zasiahnuť kráľ. Figúrka, ktorú schopnosť premiestnila, v tom ťahu už neťahá.</p><p>Mat platí, až keď kráľa nezachráni ani schopnosť.</p><dl>${Object.values(POWERS).map(p => `<div><dt>${p.name} (${p.uses}×)</dt><dd>${p.info}</dd></div>`).join('')}</dl><button class="btn main" data-a="x">Späť do hry</button>`, () => {});
+  dlg.scrollTop = 0;
+}
+
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ g, picks, step, playing: !$('game').hidden }));
+const boot = d => { if (d?.picks) { picks = d.picks; step = d.step; } if (d?.playing && d.g) { g = d.g; open(); } else setup(); };
+hot?.ready ? hot.ready(boot) : boot(hot?.data);
+}
+</script>
+</body>
+</html>

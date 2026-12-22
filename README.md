@@ -20,3 +20,18 @@ Alebo si stiahni [Kazeta13.zip](kazeta13/Kazeta13.zip), rozbaľ ho a otvor `hra.
 - Svet preblikáva medzi realitou a anomáliou
 
 **Ovládanie:** WASD pohyb · myš rozhliadanie · E použiť · F baterka · Shift beh · Tab taška · M mapa · Esc pauza
+
+---
+
+<p align="center"><img src="sach/icon.svg" width="120" alt="Superšach"></p>
+
+# Superšach
+
+Šach pre dvoch na jednom mobile. Pred partiou si každý vyberie 3 z 8 superschopností a pred svojím ťahom môže jednu použiť.
+
+**Hrať:** https://cookisx682-dotcom.github.io/s1mle-/sach/
+
+- Schopnosti: Blesk, Bomba, Štít, Múr, Teleport, Výmena, Zmrazenie, Oživenie
+- Všetky šachové pravidlá vrátane rošády, premeny pešiaka, matu a remíz
+- Hodiny 5 alebo 10 minút, alebo bez času
+- Krok späť a automatické uloženie rozohranej partie
