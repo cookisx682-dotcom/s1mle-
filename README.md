@@ -25,8 +25,8 @@ Alebo si stiahni [Kazeta13.zip](kazeta13/Kazeta13.zip), rozbaľ ho a otvor `hra.
 
 # Malý futbal
 
-3D futbal 5 na 5 pre mobil, beží priamo v prehliadači. Hrá sa do nastaveného počtu gólov (1 až 30) a tímy, dresy, logá, mená aj čísla hráčov si upravíš sám.
+3D futbal 5 na 5 pre mobil, beží priamo v prehliadači. Na výber je 15 skutočných klubov (vlastné znaky, nie oficiálne) aj vymyslené tímy. Hrá sa do nastaveného počtu gólov (1 až 30) a tímy, dresy, logá, mená aj čísla hráčov si upravíš sám.
 
 **Hrať:** https://cookisx682-dotcom.github.io/s1mle-/futbal/
 
-**Ovládanie:** páčka vľavo pohyb · Strela (podrž pre silu) / Sklz · Prihraj / Prepni. Na PC: šípky, medzerník, X.
+**Ovládanie:** páčka vľavo pohyb · Strela (podrž pre silu, potiahni pre smer) / Sklz · Prihraj (potiahni na spoluhráča) / Prepni. Na PC: šípky, medzerník, X.
