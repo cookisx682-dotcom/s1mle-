@@ -29,4 +29,4 @@ Alebo si stiahni [Kazeta13.zip](kazeta13/Kazeta13.zip), rozbaľ ho a otvor `hra.
 
 **Hrať:** https://cookisx682-dotcom.github.io/s1mle-/futbal/
 
-**Ovládanie:** páčka vľavo pohyb · Strela (podrž pre silu, potiahni pre smer) / Sklz · Prihraj (potiahni na spoluhráča) / Prepni. Na PC: šípky, medzerník, X.
+**Ovládanie:** páčka vľavo pohyb · Strela (podrž pre silu, potiahni pre smer) / Sklz · Prihraj (potiahni na spoluhráča) / Prepni · Center (počas letu Strela = hlavička). Na PC: šípky, medzerník, X, C.
