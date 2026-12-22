@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<title>Malý futbal</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d2b1d">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#0d2b1d;--mut:#4d6357;--line:#d5ddd8;--soft:#eef2ef;--card:#ffd60a;
+--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#8fd0f2;color:var(--ink);font:500 18px/1.35 "Barlow Condensed","Arial Narrow",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;background:var(--soft);padding:0 14px;font-weight:600;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid #0a6cff;outline-offset:2px}
+.go{background:var(--card);font-size:24px;font-weight:700;min-height:56px;width:100%}
+.scr{position:fixed;inset:0;pointer-events:none}
+.scr>*{pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;padding:16px calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl));display:grid;gap:12px}
+h1{position:absolute;top:calc(14px + var(--st));left:0;right:0;margin:0;text-align:center;font-size:42px;line-height:1;font-weight:800;pointer-events:none;color:#fff;text-shadow:0 3px 0 var(--ink),0 0 14px #0d2b1dcc,0 0 4px var(--ink)}
+h2{margin:0;font-size:32px;line-height:1.05;font-weight:800}
+.row{display:flex;align-items:center;gap:10px}
+.row>.grow{flex:1}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.side{display:grid;gap:8px;text-align:center}
+.pick{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:4px}
+.pick button{padding:0;font-size:24px}
+.pick img{width:48px;height:48px;display:block;margin:auto}
+.nm{font-weight:700;font-size:19px;line-height:1.05;height:2.1em;display:grid;place-items:center;overflow-wrap:anywhere}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--soft);border-radius:12px;padding:3px}
+.seg button{background:none;border-radius:10px;padding:0 4px}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.step{display:grid;grid-template-columns:48px 56px 48px;align-items:center;text-align:center}
+.step button{font-size:26px;padding:0}
+.step output{font-size:32px;font-weight:800}
+/* editor */
+#edit .sheet{height:56%;grid-template-rows:auto auto minmax(0,1fr);padding-bottom:0}
+#pane{overflow-y:auto;padding-bottom:calc(18px + var(--sb));display:grid;gap:14px;align-content:start;overscroll-behavior:contain}
+.top{position:absolute;top:calc(10px + var(--st));left:calc(12px + var(--sl));right:calc(12px + var(--sr));display:flex;justify-content:space-between;pointer-events:none}
+.top>*{pointer-events:auto}
+.top button{background:#fff}
+label,.lab{display:grid;gap:5px;font-weight:600;font-size:16px;color:var(--mut)}
+input[type=text],input[type=number]{width:100%;height:46px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;color:var(--ink);font-size:19px;font-weight:600;user-select:text;-webkit-user-select:text}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cols button{display:grid;gap:4px;justify-items:center;padding:8px 2px;font-size:15px;border:2px solid transparent}
+.cols [aria-pressed=true]{border-color:var(--ink);background:#fff}
+.cols i{width:28px;height:28px;border-radius:50%;border:1px solid #0003}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.sw button,.sw input{width:100%;height:44px;border-radius:12px;border:1px solid #0003;padding:0}
+.sw input{background:#fff;padding:3px;cursor:pointer}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.tiles button{padding:8px 2px;display:grid;justify-items:center;gap:4px;border:2px solid transparent;font-size:15px;line-height:1.1}
+.tiles [aria-pressed=true]{border-color:var(--ink);background:#fff}
+.tiles img{width:46px;height:46px}
+.pl{display:grid;grid-template-columns:70px minmax(0,1fr) 88px;gap:8px;align-items:center}
+.pl button{padding:0 6px;font-size:16px}
+.pl [aria-pressed=true]{background:var(--ink);color:#fff}
+.pl input[type=number]{text-align:center}
+.warn{color:#b3261e;background:#fdeceb}
+/* match */
+#hud{touch-action:none}
+#score{position:absolute;top:calc(10px + var(--st));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;background:#fff;border-radius:14px;padding:5px 12px;font-weight:700;font-size:20px;white-space:nowrap;pointer-events:none}
+#score img{width:30px;height:30px;display:block}
+#score b{font-size:32px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+#goalx{position:absolute;top:calc(60px + var(--st));left:0;right:0;text-align:center;font-weight:600;pointer-events:none}
+#goalx span{background:var(--ink);color:#fff;border-radius:9px;padding:2px 10px;font-size:16px}
+#pause{position:absolute;top:calc(10px + var(--st));right:calc(10px + var(--sr));width:44px;padding:0;background:#fff;display:grid;place-items:center}
+#zone{position:absolute;left:0;bottom:0;width:56%;height:62%;touch-action:none}
+#joy{position:absolute;width:124px;height:124px;margin:-62px;border-radius:50%;background:#fff5;border:2px solid #fffc;pointer-events:none}
+#knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#fff}
+.act{position:absolute;border-radius:50%;touch-action:none;padding:0;font-weight:700;background:#fff}
+#bA{right:calc(18px + var(--sr));bottom:calc(92px + var(--sb));width:98px;height:98px;background:var(--card);font-size:22px;overflow:hidden}
+#bA i{position:absolute;left:0;right:0;bottom:0;height:0;background:#ff5a2b}
+#bA span{position:relative}
+#bB{right:calc(112px + var(--sr));bottom:calc(30px + var(--sb));width:78px;height:78px;font-size:18px}
+#who{position:absolute;left:50%;bottom:calc(8px + var(--sb));transform:translateX(-50%);color:#fff;font-weight:700;font-size:18px;text-shadow:0 1px 3px #0009;pointer-events:none;white-space:nowrap}
+#msg{position:absolute;left:0;right:0;top:20%;text-align:center;pointer-events:none;color:#fff;text-shadow:0 3px 0 #0d2b1d,0 0 18px #0d2b1d99}
+#msg b{display:block;font-size:clamp(72px,24vw,130px);line-height:.95;font-weight:800}
+#msg span{font-size:28px;font-weight:700}
+.dim{background:#0d2b1d99;display:grid;place-items:center;pointer-events:auto;padding:20px}
+.box{background:#fff;border-radius:22px;padding:22px;width:min(100%,360px);display:grid;gap:12px;max-height:100%;overflow:auto}
+.fin{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;text-align:center;font-weight:700}
+.fin img{width:60px;height:60px}
+.fin strong{font-size:54px;font-weight:800;line-height:1;white-space:nowrap}
+#fg{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+#fg li.r{text-align:right}
+@media(min-width:700px) and (orientation:landscape),(orientation:landscape) and (max-height:560px){
+ #menu .sheet,#edit .sheet{left:auto;top:0;bottom:0;width:min(400px,54%);height:auto;border-radius:22px 0 0 22px;overflow-y:auto}
+ #menu .sheet{align-content:center}
+ h1{right:min(400px,54%)}
+ .top{right:calc(min(400px,54%) + 12px)}
+ #zone{height:85%;width:50%}
+ #bA{bottom:calc(64px + var(--sb))}#bB{bottom:calc(20px + var(--sb))}
+}
+@media(orientation:landscape) and (max-height:560px){#menu .sheet{align-content:start;gap:8px;padding-top:10px}h1{font-size:32px}.nm{font-size:17px}#msg{top:14%}#msg b{font-size:80px}}
+@media(max-width:350px){#score .sn{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Futbalové ihrisko"></canvas>
+
+<main class="scr" id="menu">
+ <h1>Malý futbal</h1>
+ <div class="sheet">
+  <div class="vs" id="vs"></div>
+  <div class="row"><span class="grow" style="font-weight:600;font-size:20px">Hrá sa do koľkých gólov</span>
+   <div class="step"><button id="gm" aria-label="Menej gólov">−</button><output id="gx">5</output><button id="gp" aria-label="Viac gólov">+</button></div></div>
+  <div class="seg" id="diff" role="group" aria-label="Obtiažnosť"></div>
+  <button class="go" id="play">Hrať</button>
+ </div>
+</main>
+
+<section class="scr" id="edit" hidden>
+ <div class="top"><button id="done" style="background:var(--card)">Hotovo</button><button id="turn">Otočiť</button></div>
+ <div class="sheet">
+  <h2 id="et"></h2>
+  <div class="seg" id="tabs" role="group" aria-label="Časť úprav"></div>
+  <div id="pane"></div>
+ </div>
+</section>
+
+<section class="scr" id="hud" hidden>
+ <div id="zone"></div>
+ <div id="joy" hidden><div id="knob"></div></div>
+ <div id="score"><img id="s0i" alt=""><span class="sn" id="s0n"></span><b id="sc" aria-live="polite">0 : 0</b><span class="sn" id="s1n"></span><img id="s1i" alt=""></div>
+ <div id="goalx"><span id="gxt"></span></div>
+ <button id="pause" aria-label="Pauza"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 2h4v14H3zM11 2h4v14h-4z" fill="currentColor"/></svg></button>
+ <button class="act" id="bB"><span>Prihraj</span></button>
+ <button class="act" id="bA"><i></i><span>Strela</span></button>
+ <div id="who"></div>
+ <div id="msg" hidden><b></b><span></span></div>
+</section>
+
+<section class="scr dim" id="pz" hidden><div class="box">
+ <h2>Pauza</h2>
+ <p style="margin:0">Páčkou vľavo behaj. Strelu podrž, čím dlhšie, tým je silnejšia. Páčka do strany mieri do rohu brány. Bez lopty tie isté tlačidlá robia sklz a prepnú hráča.</p>
+ <button class="go" id="res">Pokračovať</button><button id="snd"></button><button id="quit">Ukončiť zápas</button></div></section>
+
+<section class="scr dim" id="fin" hidden><div class="box">
+ <h2 id="ft"></h2>
+ <div class="fin"><div><img id="f0" alt=""><div id="f0n"></div></div><strong id="fs"></strong><div><img id="f1" alt=""><div id="f1n"></div></div></div>
+ <ul id="fg"></ul>
+ <button class="go" id="again">Odveta</button><button id="home">Zmeniť tímy</button></div></section>
+
+<script src="three.min.js"></script>
+<script src="hra.js"></script>
+</body>
+</html>

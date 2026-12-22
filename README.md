@@ -20,3 +20,13 @@ Alebo si stiahni [Kazeta13.zip](kazeta13/Kazeta13.zip), rozbaľ ho a otvor `hra.
 - Svet preblikáva medzi realitou a anomáliou
 
 **Ovládanie:** WASD pohyb · myš rozhliadanie · E použiť · F baterka · Shift beh · Tab taška · M mapa · Esc pauza
+
+---
+
+# Malý futbal
+
+3D futbal 5 na 5 pre mobil, beží priamo v prehliadači. Hrá sa do nastaveného počtu gólov (1 až 30) a tímy, dresy, logá, mená aj čísla hráčov si upravíš sám.
+
+**Hrať:** https://cookisx682-dotcom.github.io/s1mle-/futbal/
+
+**Ovládanie:** páčka vľavo pohyb · Strela (podrž pre silu) / Sklz · Prihraj / Prepni. Na PC: šípky, medzerník, X.
