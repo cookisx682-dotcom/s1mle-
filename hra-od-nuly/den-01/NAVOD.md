@@ -1,128 +1,62 @@
-# Deň 1: postava, ktorá chodí a zrúti krabice
+# Deň 1: kuchár chytá, čo padá z neba
 
-Na konci dňa budeš mať toto. Všetko naklikáš sám.
+Hra: z neba padajú ingrediencie, kuchár ich chytá do malého batoha. Keď je plný, vráti sa do kuchyne a varí z toho, čo má.
 
-![Výsledok](obrazky/naraz.jpg)
+Dnes spravíš prvú časť: chôdzu, skok, padanie a batoh.
+
+![Výsledok](obrazky/hra.png)
 
 V priečinku `hotovo/` je celý projekt. Keď sa zasekneš, otvor ho v Godote a porovnaj so svojím.
 
-**Potrebuješ:** Godot 4.7 (verzia *Standard*) z https://godotengine.org/download/linux. Na Linuxe sa neinštaluje: zip rozbaľ, súboru povoľ spustenie (pravý klik → Vlastnosti → Povolenia) a otvor ho.
+**Potrebuješ:**
+- Godot 4.7 (*Standard*) z https://godotengine.org/download/linux. Neinštaluje sa: zip rozbaľ, súboru povoľ spustenie (pravý klik → Vlastnosti → Povolenia) a otvor ho.
+- Obrázky: stiahni [obrazky-do-hry.zip](obrazky-do-hry.zip) a rozbaľ.
 
 ## 3 slová, ktoré treba vedieť
 
 | Slovo | Čo to je |
 |---|---|
-| **Uzol** (node) | Jedna vec v hre: svetlo, tvar, kamera |
-| **Scéna** (scene) | Viac uzlov spolu, uložených v súbore: napríklad postava alebo krabica |
+| **Uzol** (node) | Jedna vec v hre: obrázok, text, časovač |
+| **Scéna** (scene) | Viac uzlov spolu v jednom súbore: napríklad kuchár |
 | **Skript** (script) | Text, ktorý hovorí uzlu, čo má robiť |
 
-V editore je vľavo **Scene** (zoznam uzlov) a vpravo **Inspector** (nastavenia vybraného uzla). Uzol pridáš tlačidlom **+** alebo `Ctrl+A`, premenuješ ho cez `F2`.
+Vľavo je **Scene** (zoznam uzlov), vpravo **Inspector** (nastavenia vybraného uzla), dole vľavo **FileSystem** (súbory). Uzol pridáš cez **+** alebo `Ctrl+A`, premenuješ cez `F2`.
 
-## 1. Nový projekt
+## 1. Projekt
 
-1. **Create** → názov `Moja hra` → Renderer **Compatibility** (ide aj na slabšom PC) → **Create**.
+1. **Create** → názov `Kuchar` → Renderer **Compatibility** → **Create**.
+2. Rozbalený priečinok `obrazky` potiahni myšou do **FileSystem**.
+3. **Project → Project Settings**, zapni **Advanced Settings** a nastav:
 
-## 2. Svet
-
-1. Vľavo klikni **3D Scene**. Uzol premenuj na `Svet`.
-2. Hore nad 3D oknom klikni na **⋮** vedľa ikon slnka a zemegule. Daj **Add Sun to Scene**, potom znova **⋮** → **Add Environment to Scene**.
-3. Vyber `DirectionalLight3D` a v Inspectore nastav **Light → Energy** na `0.7`.
-4. Vyber `Svet`, pridaj uzol **CSGBox3D** a premenuj ho na `Zem`. V Inspectore:
-   - **Size**: `40`, `1`, `40`
-   - **Use Collision**: zapnúť (inak cez zem prepadneš)
-   - **Material** → New StandardMaterial3D → klikni naň → **Albedo → Color** `4d8c41`
-   - **Transform → Position** Y: `-0.5`
-5. `Ctrl+S`, ulož ako `svet.tscn`.
-
-## 3. Krabica
-
-1. **Scene → New Scene** → **Other Node** → `RigidBody3D`. Premenuj ho na `Krabica`.
-   *RigidBody3D = vec, ktorú hýbe fyzika: padá, kotúľa sa, dá sa tlačiť.*
-2. V Inspectore nastav **Mass** `2`.
-3. Pod `Krabica` pridaj **MeshInstance3D** → **Mesh** → New BoxMesh → klikni naň → **Material** → New StandardMaterial3D → farba `a06933`.
-   *Mesh = to, čo vidíš.*
-4. Pod `Krabica` pridaj **CollisionShape3D** → **Shape** → New BoxShape3D.
-   *Collision = to, do čoho sa dá naraziť.*
-5. Ulož ako `krabica.tscn`.
-
-## 4. Postava
-
-1. **Scene → New Scene** → **Other Node** → `CharacterBody3D`. Premenuj ho na `Hrac`.
-2. Poskladaj pod ním presne toto. Na názvoch záleží, skript ich hľadá:
-
-```
-Hrac                  (CharacterBody3D)
-├─ CollisionShape3D
-├─ Telo               (Node3D)
-│  ├─ Trup            (MeshInstance3D)
-│  ├─ OkoL            (MeshInstance3D)
-│  └─ OkoP            (MeshInstance3D)
-└─ Rameno             (SpringArm3D)
-   └─ Camera3D
-```
-
-3. Nastav v Inspectore:
-
-| Uzol | Nastavenie | Position |
+| Kde | Nastavenie | Hodnota |
 |---|---|---|
-| `CollisionShape3D` | Shape: CapsuleShape3D, Radius `0.4`, Height `1.6` | `0, 0.8, 0` |
-| `Trup` | Mesh: CapsuleMesh, Radius `0.4`, Height `1.6`, farba `2a5dcc` | `0, 0.8, 0` |
-| `OkoL` | Mesh: SphereMesh, Radius `0.12`, Height `0.24`, farba biela | `-0.15, 1.2, -0.35` |
-| `OkoP` | to isté ako `OkoL` (stačí `Ctrl+D`) | `0.15, 1.2, -0.35` |
-| `Rameno` | Spring Length `5`, Rotation X `-20` | `0, 1.5, 0` |
+| Display → Window | Viewport Width / Height | `320` / `180` |
+| Display → Window | Window Width / Height Override | `1280` / `720` |
+| Display → Window | Stretch → Mode | `canvas_items` |
+| Rendering → Textures | Default Texture Filter | `Nearest` |
 
-   *Rameno drží kameru 5 metrov za postavou a pri stene ju pritiahne bližšie.*
+*Hra je maličká (320×180) a zväčší sa 4-krát. `Nearest` znamená, že pixely ostanú ostré.*
 
-4. Ulož ako `hrac.tscn`.
+## 2. Kuchár
 
-## 5. Klávesy
-
-**Project → Project Settings → Input Map**. Hore napíš názov, daj **Add**, potom **+** pri ňom a stlač kláves:
-
-| Názov | Kláves |
-|---|---|
-| `dopredu` | W |
-| `dozadu` | S |
-| `vlavo` | A |
-| `vpravo` | D |
-
-Názvy píš bez dĺžňov, presne takto. Medzerník a Esc už Godot pozná.
-
-## 6. Skript
-
-Klikni na `Hrac`, vľavo hore na ikonu **zvitku s pluskom** (Attach Script), názov `hrac.gd`, **Create**. Zmaž, čo tam je, a vlož toto:
+1. **Scene → New Scene** → **Other Node** → `CharacterBody2D`. Premenuj ho na `Hrac`.
+2. Pridaj pod neho **Sprite2D**. Do **Texture** potiahni `kuchar.png` a v časti **Animation** nastav **Hframes** `2`.
+   *V obrázku sú dva kroky vedľa seba, Hframes ho rozdelí na polovice.*
+3. Pod `Hrac` pridaj **CollisionShape2D** → **Shape** → New RectangleShape2D → klikni naň → **Size** `12`, `24`.
+   *Collision = to, čím sa dá naraziť a chytať.*
+4. Ulož (`Ctrl+S`) ako `hrac.tscn`.
+5. Klikni na `Hrac`, potom na ikonu **zvitku s pluskom** (Attach Script), názov `hrac.gd`, **Create**. Zmaž, čo tam je, a vlož:
 
 ```gdscript
-extends CharacterBody3D
+extends CharacterBody2D
 
 # Tieto čísla môžeš meniť a skúšať, čo to spraví.
-const RYCHLOST = 5.0
-const SKOK = 5.0
-const SILA_TLACENIA = 2.2
-const CITLIVOST_MYSI = 0.003
+const RYCHLOST = 120.0
+const SKOK = 230.0
+const MIESTA_V_BATOHU = 5
 
-@onready var telo = $Telo
-@onready var rameno = $Rameno
-
+var batoh = []
 var cas = 0.0
-
-
-# Spustí sa raz, keď hra začne.
-func _ready():
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	rameno.add_excluded_object(get_rid())
-
-
-# Spustí sa pri každom pohybe myši alebo stlačení klávesu.
-func _unhandled_input(event):
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rameno.rotation.y -= event.relative.x * CITLIVOST_MYSI
-		rameno.rotation.x -= event.relative.y * CITLIVOST_MYSI
-		rameno.rotation.x = clamp(rameno.rotation.x, -1.2, 0.2)
-	if event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	if event is InputEventMouseButton and event.pressed:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 # Spúšťa sa 60-krát za sekundu.
@@ -131,62 +65,144 @@ func _physics_process(delta):
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 	elif Input.is_action_just_pressed("ui_accept"):
-		velocity.y = SKOK
+		velocity.y = -SKOK
 
-	# 2. Chôdza tam, kam sa pozerá kamera
-	var klavesy = Input.get_vector("vlavo", "vpravo", "dopredu", "dozadu")
-	var smer = Vector3(klavesy.x, 0, klavesy.y).rotated(Vector3.UP, rameno.rotation.y)
-	velocity.x = smer.x * RYCHLOST
-	velocity.z = smer.z * RYCHLOST
+	# 2. Chôdza: šípka vľavo je -1, vpravo 1, nič je 0
+	var smer = Input.get_axis("ui_left", "ui_right")
+	velocity.x = smer * RYCHLOST
 
-	# 3. Telo sa otočí do smeru chôdze a kolíše sa
-	if smer != Vector3.ZERO:
+	# 3. Otočenie obrázka a krok
+	if smer != 0:
+		$Sprite2D.flip_h = smer < 0
 		cas += delta
-		telo.rotation.y = lerp_angle(telo.rotation.y, atan2(-smer.x, -smer.z), 10 * delta)
-		telo.rotation.z = sin(cas * 12) * 0.12
+		$Sprite2D.frame = int(cas * 8) % 2
 	else:
-		telo.rotation.z = lerp(telo.rotation.z, 0.0, 10 * delta)
+		$Sprite2D.frame = 0
 
 	move_and_slide()
+	position.x = clamp(position.x, 8, 312)
 
-	# 4. Tlačenie krabíc
-	for i in get_slide_collision_count():
-		var naraz = get_slide_collision(i)
-		if naraz.get_collider() is RigidBody3D:
-			naraz.get_collider().apply_central_impulse(-naraz.get_normal() * SILA_TLACENIA)
+
+# Toto zavolá ingrediencia, keď sa kuchára dotkne.
+func chyt(co):
+	if batoh.size() < MIESTA_V_BATOHU:
+		batoh.append(co)
+		return true
+	return false
 ```
 
-`Ctrl+S`.
+## 3. Ingrediencia
 
-## 7. Spoj to a hraj
+1. **Scene → New Scene** → **Other Node** → `Area2D`. Premenuj ju na `Ingrediencia`.
+   *Area2D = oblasť, ktorá zistí, že sa jej niekto dotkol.*
+2. Pridaj pod ňu **Sprite2D** a do **Texture** potiahni `paradajka.png`.
+3. Pridaj pod ňu **CollisionShape2D** → **Shape** → New CircleShape2D → **Radius** `6`.
+4. Ulož ako `ingrediencia.tscn` a pridaj jej skript `ingrediencia.gd`:
 
-1. Otvor `svet.tscn`. Zo spodného panela **FileSystem** potiahni myšou do sveta `hrac.tscn` a nastav mu Position `0, 0, 0`.
-2. Potiahni tam `krabica.tscn`, potom ju 5-krát skopíruj cez `Ctrl+D`. Pyramída má tieto pozície:
-   - dole: `-1.2, 0.5, -5` · `0, 0.5, -5` · `1.2, 0.5, -5`
-   - v strede: `-0.6, 1.5, -5` · `0.6, 1.5, -5`
-   - hore: `0, 2.5, -5`
-3. Stlač **F5** → **Select Current**.
+```gdscript
+extends Area2D
 
-**Ovládanie:** WASD chôdza · myš kamera · medzerník skok · Esc uvoľní myš · F8 vypne hru
+const RYCHLOST = 70.0
+const DRUHY = ["paradajka", "syr", "chlieb", "salat"]
+
+var druh = ""
+
+
+# Pri vzniku si náhodne vyberie, čím bude.
+func _ready():
+	druh = DRUHY.pick_random()
+	$Sprite2D.texture = load("res://obrazky/" + druh + ".png")
+	body_entered.connect(dotyk)
+
+
+func _physics_process(delta):
+	position.y += RYCHLOST * delta
+	if position.y > 146:
+		queue_free()  # dopadla na zem, zmizne
+
+
+func dotyk(kto):
+	if kto.has_method("chyt") and kto.chyt(druh):
+		queue_free()
+```
+
+## 4. Svet
+
+1. **Scene → New Scene** → **2D Scene**. Premenuj uzol na `Svet`.
+2. Poskladaj toto. Na názvoch záleží, skript ich hľadá:
+
+```
+Svet                    (Node2D)
+├─ Pozadie              (Sprite2D)
+├─ Zem                  (StaticBody2D)
+│  └─ CollisionShape2D
+├─ Hrac                 (potiahni sem hrac.tscn z FileSystem)
+├─ Casovac              (Timer)
+└─ Napis                (Label)
+```
+
+3. Nastav v Inspectore:
+
+| Uzol | Nastavenie |
+|---|---|
+| `Pozadie` | Texture `pozadie.png`, Position `160, 90` |
+| `Zem` | Position `160, 165` |
+| `CollisionShape2D` pod `Zem` | Shape: RectangleShape2D, Size `320, 30` |
+| `Hrac` | Position `160, 130` |
+| `Casovac` | Wait Time `1`, **Autostart** zapnúť |
+| `Napis` | Layout → Transform → Position `6, 4` · Theme Overrides → Font Sizes → `10` |
+
+4. Ulož ako `svet.tscn` a uzlu `Svet` pridaj skript `svet.gd`:
+
+```gdscript
+extends Node2D
+
+const INGREDIENCIA = preload("res://ingrediencia.tscn")
+
+
+func _ready():
+	$Casovac.timeout.connect(nova_ingrediencia)
+
+
+# Napíše, koľko je v batohu.
+func _process(_delta):
+	var pocet = $Hrac.batoh.size()
+	$Napis.text = "Batoh: " + str(pocet) + " / " + str($Hrac.MIESTA_V_BATOHU)
+	if pocet == $Hrac.MIESTA_V_BATOHU:
+		$Napis.text += "  PLNÝ!"
+
+
+# Časovač toto zavolá každú sekundu.
+func nova_ingrediencia():
+	var nova = INGREDIENCIA.instantiate()
+	nova.position = Vector2(randf_range(75, 310), -10)
+	add_child(nova)
+```
+
+## 5. Hraj
+
+Stlač **F5** → **Select Current** (musíš mať otvorený `svet.tscn`).
+
+**Ovládanie:** šípky chôdza · medzerník skok · F8 vypne hru
 
 ## Keď niečo nejde
 
 | Problém | Oprava |
 |---|---|
-| Prepadnem cez zem | `Zem` → zapni **Use Collision** |
-| `The InputMap action "dopredu" doesn't exist` | Preklep v názve v Input Map |
-| `Node not found: "Telo"` | Uzol sa volá inak ako v zozname v kroku 4 |
-| Oči sú vzadu | Pozícia Z očí má byť mínus: `-0.35` |
+| Kuchár prepadne cez zem | `Zem` nemá CollisionShape2D alebo má zlú Size |
+| Vidím dvoch kuchárov naraz | Sprite2D → Hframes má byť `2` |
+| Všetko je rozmazané | Default Texture Filter → `Nearest` |
+| Nič nepadá | `Casovac` → zapni **Autostart** |
+| `Node not found` | Uzol sa volá inak ako v zozname v kroku 4 |
 
 ## Skús sám
 
 Toto je najdôležitejšia časť. Zmeň, spusti, pozri sa, čo sa stalo:
 
-1. V skripte zmeň `SKOK` na `12`.
-2. `SILA_TLACENIA` daj na `10` a vbehni do krabíc.
-3. Pri kolísaní zmeň `0.12` na `0.5`. Tak vyzerá poriadne nešikovná postava.
-4. Zmeň farbu postavy a postav vlastnú vežu z krabíc.
+1. V `hrac.gd` zmeň `SKOK` na `400`.
+2. `MIESTA_V_BATOHU` daj na `10`.
+3. V Inspectore zmeň `Casovac` → Wait Time na `0.2`. Bude pršať jedlo.
+4. Nakresli vlastnú ingredienciu 12×12 pixelov (zadarmo na piskelapp.com), ulož ju do `obrazky` ako `vajce.png` a v `ingrediencia.gd` pridaj do `DRUHY` slovo `"vajce"`.
 
-![Postava](obrazky/postava.jpg)
-
-**Deň 2:** zdvihneš krabicu, ponesieš ju a hodíš.
+**Deň 2:** bomby, životy a návrat do kuchyne s plným batohom.
+**Deň 3:** varenie z toho, čo máš v batohu.
