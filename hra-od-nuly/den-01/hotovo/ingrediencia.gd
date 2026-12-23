@@ -1,6 +1,6 @@
-extends Area2D
+extends Area3D
 
-const RYCHLOST = 70.0
+const RYCHLOST = 3.0
 const DRUHY = ["paradajka", "syr", "chlieb", "salat"]
 
 var druh = ""
@@ -9,13 +9,15 @@ var druh = ""
 # Pri vzniku si náhodne vyberie, čím bude.
 func _ready():
 	druh = DRUHY.pick_random()
-	$Sprite2D.texture = load("res://obrazky/" + druh + ".png")
+	add_child(load("res://modely/" + druh + ".glb").instantiate())
 	body_entered.connect(dotyk)
 
 
 func _physics_process(delta):
-	position.y += RYCHLOST * delta
-	if position.y > 146:
+	position.y -= RYCHLOST * delta
+	rotation.y += 2 * delta  # pomaly sa točí
+	$Znacka.global_position.y = 0.03  # žltý kruh ostáva na zemi, ukazuje, kam to padne
+	if position.y < 0.4:
 		queue_free()  # dopadla na zem, zmizne
 
 

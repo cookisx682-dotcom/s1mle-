@@ -1,35 +1,102 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://svet.gd" id="1"]
-[ext_resource type="Texture2D" path="res://obrazky/pozadie.png" id="2"]
-[ext_resource type="PackedScene" path="res://hrac.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://hrac.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://modely/kuchyna.glb" id="3"]
+[ext_resource type="PackedScene" path="res://modely/strom.glb" id="4"]
+[ext_resource type="PackedScene" path="res://modely/plot.glb" id="5"]
 
-[sub_resource type="RectangleShape2D" id="tvar"]
-size = Vector2(320, 30)
+[sub_resource type="ProceduralSkyMaterial" id="oblohamat"]
+sky_top_color = Color(0.310, 0.624, 0.878, 1)
+sky_horizon_color = Color(0.710, 0.878, 0.957, 1)
+ground_bottom_color = Color(0.353, 0.631, 0.333, 1)
+ground_horizon_color = Color(0.710, 0.878, 0.957, 1)
 
-[node name="Svet" type="Node2D"]
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("oblohamat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.96, 0.9, 1)
+ambient_light_energy = 0.4
+
+[sub_resource type="StandardMaterial3D" id="trava"]
+albedo_color = Color(0.302, 0.549, 0.255, 1)
+
+[sub_resource type="BoxShape3D" id="domtvar"]
+size = Vector3(6, 4, 4)
+
+[node name="Svet" type="Node3D"]
 script = ExtResource("1")
 
-[node name="Pozadie" type="Sprite2D" parent="."]
-position = Vector2(160, 90)
-texture = ExtResource("2")
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
 
-[node name="Zem" type="StaticBody2D" parent="."]
-position = Vector2(160, 165)
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-50, 30, 0)
+light_energy = 0.8
+shadow_enabled = true
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Zem"]
-shape = SubResource("tvar")
+[node name="Zem" type="CSGBox3D" parent="."]
+position = Vector3(0, -0.5, 0)
+use_collision = true
+size = Vector3(30, 1, 30)
+material = SubResource("trava")
 
-[node name="Hrac" parent="." instance=ExtResource("3")]
-position = Vector2(160, 130)
+[node name="Kuchyna" type="StaticBody3D" parent="."]
+position = Vector3(0, 0, -12)
+
+[node name="kuchyna" parent="Kuchyna" instance=ExtResource("3")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Kuchyna"]
+position = Vector3(0, 2, 0)
+shape = SubResource("domtvar")
+
+[node name="plot" parent="." instance=ExtResource("5")]
+
+[node name="Hrac" parent="." instance=ExtResource("2")]
 
 [node name="Casovac" type="Timer" parent="."]
 autostart = true
 
-[node name="Napis" type="Label" parent="."]
-offset_left = 6.0
-offset_top = 4.0
-offset_right = 150.0
-offset_bottom = 20.0
-theme_override_font_sizes/font_size = 10
+[node name="Obrazovka" type="CanvasLayer" parent="."]
+
+[node name="Napis" type="Label" parent="Obrazovka"]
+offset_left = 24.0
+offset_top = 16.0
+offset_right = 500.0
+offset_bottom = 72.0
+theme_override_font_sizes/font_size = 40
 text = "Batoh"
+
+[node name="strom" parent="." instance=ExtResource("4")]
+position = Vector3(-11, 0, -11)
+
+[node name="strom2" parent="." instance=ExtResource("4")]
+position = Vector3(-7, 0, -12.5)
+
+[node name="strom3" parent="." instance=ExtResource("4")]
+position = Vector3(8, 0, -12)
+
+[node name="strom4" parent="." instance=ExtResource("4")]
+position = Vector3(12, 0, -9)
+
+[node name="strom5" parent="." instance=ExtResource("4")]
+position = Vector3(-12.5, 0, -3)
+
+[node name="strom6" parent="." instance=ExtResource("4")]
+position = Vector3(12.5, 0, 2)
+
+[node name="strom7" parent="." instance=ExtResource("4")]
+position = Vector3(-11, 0, 7)
+
+[node name="strom8" parent="." instance=ExtResource("4")]
+position = Vector3(11, 0, 10)
+
+[node name="strom9" parent="." instance=ExtResource("4")]
+position = Vector3(-5, 0, 12.5)
+
+[node name="strom10" parent="." instance=ExtResource("4")]
+position = Vector3(4, 0, 12)
