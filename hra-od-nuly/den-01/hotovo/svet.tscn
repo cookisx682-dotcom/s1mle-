@@ -1,0 +1,55 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://hrac.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://krabica.tscn" id="2"]
+
+[sub_resource type="ProceduralSkyMaterial" id="oblohamat"]
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("oblohamat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+ambient_light_sky_contribution = 0.6
+ambient_light_color = Color(0.6, 0.65, 0.75, 1)
+
+[sub_resource type="StandardMaterial3D" id="zelena"]
+albedo_color = Color(0.302, 0.549, 0.255, 1)
+
+[node name="Svet" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.383022, 0.321394, 0, 0.642788, 0.766044, -0.5, -0.663414, 0.556670, 0, 5, 0)
+light_energy = 0.7
+shadow_enabled = true
+
+[node name="Zem" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+size = Vector3(40, 1, 40)
+material = SubResource("zelena")
+
+[node name="Hrac" parent="." instance=ExtResource("1")]
+
+[node name="Krabica" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0.5, -5)
+
+[node name="Krabica2" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -5)
+
+[node name="Krabica3" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.5, -5)
+
+[node name="Krabica4" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 1.5, -5)
+
+[node name="Krabica5" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.5, -5)
+
+[node name="Krabica6" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -5)
