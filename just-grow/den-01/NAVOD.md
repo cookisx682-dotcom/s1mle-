@@ -1,10 +1,10 @@
 # Just Grow, deň 1: farma
 
-Dnes spravíš základ hry: farmár chodí, zasadí mrkvu, počká, kým vyrastie, pozbiera ju a predá. O čom je celá hra, je v [NAPAD.md](../NAPAD.md).
+Dnes spravíš základ hry: farmár chodí po snehu, zasadí mrkvu, počká, kým vyrastie, pozbiera ju a predá. Klávesom B otvorí kreslený batoh. O čom je celá hra, je v [NAPAD.md](../NAPAD.md).
 
-![Chata](obrazky/1.png)
-![Skleník](obrazky/2.png)
-![Výkup](obrazky/3.png)
+![Farma pri ohni](obrazky/1.png)
+![Výkup](obrazky/2.png)
+![Batoh](obrazky/3.png)
 
 V priečinku `hotovo/` je celý projekt. Keď sa zasekneš, otvor ho v Godote a porovnaj so svojím.
 
@@ -30,8 +30,8 @@ Vľavo je **Scene** (zoznam uzlov), vpravo **Inspector** (nastavenia vybraného 
 
 | Kde | Nastavenie | Hodnota |
 |---|---|---|
-| Display → Window | Viewport Width / Height | `480` / `270` |
-| Display → Window | Window Width / Height Override | `1440` / `810` |
+| Display → Window | Viewport Width / Height | `384` / `216` |
+| Display → Window | Window Width / Height Override | `1152` / `648` |
 | Display → Window | Stretch → Mode | `canvas_items` |
 | Rendering → Textures | Default Texture Filter | `Nearest` (pixely ostanú ostré) |
 
@@ -41,7 +41,16 @@ Vľavo je **Scene** (zoznam uzlov), vpravo **Inspector** (nastavenia vybraného 
 |---|---|
 | `vlavo` | A |
 | `vpravo` | D |
+| `hore` | W |
+| `dole` | S |
 | `pouzi` | E |
+| `batoh` | B |
+
+## Ako vzniká hĺbka
+
+Celý trik je v jednom pravidle: **nula každej veci je pri jej nohách.** Obrázok preto cez **Offset** posúvame hore a kolízia je len malý obdĺžnik dole. Uzol `Svet` potom sám kreslí veci, ktoré sú nižšie, navrch. Preto sa dá schovať za strom aj postaviť pred neho.
+
+Offset nájdeš pri Sprite2D v časti **Offset → Offset**.
 
 ## 2. Farmár
 
@@ -60,12 +69,13 @@ Hrac                    (CharacterBody2D)
 
 | Uzol | Nastavenie |
 |---|---|
-| `Obrazok` | Texture `farmar.png` · Animation → Hframes `4` |
-| `CollisionShape2D` | Shape: New RectangleShape2D, Size `14, 38` |
-| `Camera2D` | Limit: Left `0`, Top `0`, Right `1280`, Bottom `270` · Position Smoothing → Enabled |
-| `Sneh` | Position `0, -210` · Amount `90` · Lifetime `6` · Preprocess `6` · Texture `vlocka.png` · Emission Shape `Rectangle`, Rect Extents `320, 5` · Direction `-0.3, 1` · Spread `15` · Gravity `0, 0` · Initial Velocity Min `30`, Max `55` |
+| `Hrac` | Motion Mode `Floating` (pri pohľade zhora nie je zem ani gravitácia) |
+| `Obrazok` | Texture `farmar.png` · Offset `0, -16` · Animation → Hframes `8` |
+| `CollisionShape2D` | Shape: New RectangleShape2D, Size `14, 8` · Position `0, -4` |
+| `Camera2D` | Limit: Left `0`, Top `0`, Right `720`, Bottom `480` · Position Smoothing → Enabled |
+| `Sneh` | Position `0, -150` · Z Index `5` · Amount `70` · Lifetime `7` · Preprocess `7` · Texture `vlocka.png` · Emission Shape `Rectangle`, Rect Extents `260, 5` · Direction `-0.3, 1` · Spread `15` · Gravity `0, 0` · Initial Velocity Min `30`, Max `55` · Scale Amount Min `0.5` |
 
-   *Hframes 4 znamená, že v obrázku sú štyri kroky vedľa seba. Sneh visí nad hráčom, takže sneží všade, kam ide.*
+   *Hframes 8 znamená, že v obrázku je osem farmárov vedľa seba: štyri kroky spredu a štyri zozadu.*
 
 4. Ulož (`Ctrl+S`) ako `hrac.tscn` a pridaj skript `hrac.gd`. Zmaž, čo tam je, a vlož:
 
@@ -73,76 +83,112 @@ Hrac                    (CharacterBody2D)
 extends CharacterBody2D
 
 # Tieto čísla môžeš meniť a skúšať, čo to spraví.
-const RYCHLOST = 110.0
-const SKOK = 260.0
+const RYCHLOST = 90.0
 
-var peniaze = 10
+var peniaze = 0
+var semena = 6
 var mrkvy = 0
 var cas = 0.0
+var chrbtom = false
 
 
 # Spúšťa sa 60-krát za sekundu.
 func _physics_process(delta):
-	# 1. Gravitácia a skok
-	if not is_on_floor():
-		velocity += get_gravity() * delta
-	elif Input.is_action_just_pressed("ui_accept"):
-		velocity.y = -SKOK
-
-	# 2. Chôdza: A je -1, D je 1, nič je 0
-	var smer = Input.get_axis("vlavo", "vpravo")
-	velocity.x = smer * RYCHLOST
-
-	# 3. Otočenie obrázka a kroky
-	if smer != 0:
-		$Obrazok.flip_h = smer < 0
-		cas += delta
-		$Obrazok.frame = int(cas * 9) % 4
-	else:
-		$Obrazok.frame = 0
-
+	# 1. Chôdza do všetkých strán
+	var smer = Input.get_vector("vlavo", "vpravo", "hore", "dole")
+	velocity = smer * RYCHLOST
 	move_and_slide()
-	position.x = clamp(position.x, 20, 1105)
+	position.x = clamp(position.x, 15, 705)
+	position.y = clamp(position.y, 60, 470)
+
+	# 2. Otočenie: hore ukáže chrbát, dole tvár
+	if smer.x != 0:
+		$Obrazok.flip_h = smer.x < 0
+	if smer.y != 0:
+		chrbtom = smer.y < 0
+
+	# 3. Kroky: obrázky 0 až 3 sú spredu, 4 až 7 zozadu
+	var krok = 0
+	if smer != Vector2.ZERO:
+		cas += delta
+		krok = int(cas * 9) % 4
+	$Obrazok.frame = krok + (4 if chrbtom else 0)
 ```
 
-## 3. Záhon
+## 3. Strom
 
-1. **Scene → New Scene** → **Other Node** → `Area2D`. Premenuj ho na `Zahon`.
-   *Area2D = oblasť, ktorá vie, kto v nej stojí.*
-2. Poskladaj a nastav:
+1. **Scene → New Scene** → **Other Node** → `StaticBody2D`. Premenuj ho na `Strom`.
+2. Pridaj pod neho:
 
-| Uzol pod `Zahon` | Typ | Nastavenie |
+| Uzol | Typ | Nastavenie |
 |---|---|---|
-| `Obrazok` | Sprite2D | Texture `zahon.png` · Hframes `4` |
-| `CollisionShape2D` | CollisionShape2D | Shape: New RectangleShape2D, Size `24, 40` |
-| `Napoveda` | Label | Horizontal Alignment `Center` · Size `120, 16` · Position `-60, -58` · Theme Overrides: Font Size `10`, Outline Size `5`, Font Outline Color `231a2b` |
+| `Obrazok` | Sprite2D | Texture `strom.png` · Offset `0, -49` |
+| `CollisionShape2D` | CollisionShape2D | RectangleShape2D, Size `12, 8` · Position `0, -4` |
 
-   *Size a Position pri texte nájdeš v Layout → Transform.*
+3. Ulož ako `strom.tscn`. Skript netreba.
 
-3. Ulož ako `zahon.tscn` a pridaj skript `zahon.gd`:
+## 4. Oheň
+
+1. Nová scéna → `StaticBody2D`, názov `Ohen`. Pridaj pod neho:
+
+| Uzol | Typ | Nastavenie |
+|---|---|---|
+| `Obrazok` | Sprite2D | Texture `ohen.png` · Offset `0, -13` · Hframes `4` |
+| `CollisionShape2D` | CollisionShape2D | RectangleShape2D, Size `22, 10` · Position `0, -5` |
+| `Svetlo` | PointLight2D | Position `0, -10` · Color `ff9e52` · Texture `svetlo.png` · Texture Scale `1.2` |
+
+2. Ulož ako `ohen.tscn` a pridaj skript `ohen.gd`:
 
 ```gdscript
-extends Area2D
+extends StaticBody2D
 
-const CENA_SEMENA = 2
-const CAS_RASTU = 4.0
-const NAPOVEDY = ["E zasadiť (2 $)", "rastie...", "rastie...", "E pozbierať"]
+var cas = 0.0
 
-var faza = 0  # 0 prázdny, 1 klíčok, 2 rastie, 3 zrelý
+
+# Oheň mení obrázky a svetlo bliká.
+func _process(delta):
+	cas += delta
+	$Obrazok.frame = int(cas * 8) % 4
+	$Svetlo.energy = 0.6 + sin(cas * 9) * 0.08 + sin(cas * 23) * 0.05
+```
+
+## 5. Záhon
+
+1. Nová scéna → `StaticBody2D`, názov `Zahon`. Pridaj pod neho:
+
+| Uzol | Typ | Nastavenie |
+|---|---|---|
+| `Obrazok` | Sprite2D | Texture `zahon.png` · Offset `0, -13` · Hframes `3` |
+| `CollisionShape2D` | CollisionShape2D | RectangleShape2D, Size `32, 12` · Position `0, -8` |
+| `Dosah` | Area2D | |
+| `CollisionShape2D` **pod** `Dosah` | CollisionShape2D | nový RectangleShape2D, Size `30, 48` · Position `0, -8` |
+| `Napoveda` | Label | Horizontal Alignment `Center` · Size `100, 14` · Position `-50, -48` · Z Index `6` · Theme Overrides: Font Size `8`, Outline Size `4`, Font Outline Color `1d1628` |
+
+   *Prvá kolízia je debna, do ktorej narazíš. Dosah je väčší a len zisťuje, či stojíš blízko. Size a Position pri texte sú v Layout → Transform.*
+
+2. Ulož ako `zahon.tscn` a pridaj skript `zahon.gd`:
+
+```gdscript
+extends StaticBody2D
+
+const CAS_RASTU = 8.0
+const NAPOVEDY = ["E zasadiť", "rastie...", "E pozbierať"]
+
+var faza = 0  # 0 prázdny, 1 rastie, 2 zrelý
 var cas = 0.0
 
 
 func _process(delta):
-	# 1. Rast: po 4 sekundách ďalšia fáza
-	if faza == 1 or faza == 2:
+	# 1. Rast
+	if faza == 1:
 		cas += delta
 		if cas > CAS_RASTU:
-			faza += 1
+			faza = 2
 			cas = 0
 
 	# 2. Stojí pri mne hráč?
 	$Napoveda.visible = false
-	for kto in get_overlapping_bodies():
+	for kto in $Dosah.get_overlapping_bodies():
 		if kto.name == "Hrac":
 			$Napoveda.visible = true
 			if Input.is_action_just_pressed("pouzi"):
@@ -154,54 +200,142 @@ func _process(delta):
 
 
 func pouzi(hrac):
-	if faza == 0 and hrac.peniaze >= CENA_SEMENA:
-		hrac.peniaze -= CENA_SEMENA
+	if faza == 0 and hrac.semena > 0:
+		hrac.semena -= 1
 		faza = 1
-	elif faza == 3:
+	elif faza == 2:
 		hrac.mrkvy += 1
+		hrac.semena += randi_range(1, 2)  # z mrkvy dostaneš aj nové semená
 		faza = 0
 ```
 
-## 4. Svet
+## 6. Batoh
 
-1. **Scene → New Scene** → **2D Scene**. Premenuj uzol na `Svet`.
-2. Poskladaj toto v tomto poradí:
+1. Nová scéna → **Other Node** → `CanvasLayer`, názov `Batoh`. Poskladaj:
 
 ```
-Svet                    (Node2D)
-├─ Pozadie              (Sprite2D)
-├─ Zem                  (StaticBody2D)
-│  └─ CollisionShape2D
-├─ Zahon                (potiahni zahon.tscn, potom 3× Ctrl+D)
-├─ Zahon2
-├─ Zahon3
-├─ Zahon4
-├─ Vykup                (Area2D)
-│  ├─ CollisionShape2D
-│  └─ Napoveda          (Label)
-├─ Hrac                 (potiahni hrac.tscn)
-└─ Obrazovka            (CanvasLayer)
-   └─ Napis             (Label)
+Batoh                   (CanvasLayer)
+├─ Tma                  (ColorRect)
+├─ Vnutro               (TextureRect)
+├─ Peniaze              (TextureRect)
+│  └─ Pocet             (Label)
+├─ Mrkva                (TextureRect)
+│  └─ Pocet             (Label)
+└─ Semena               (TextureRect)
+   └─ Pocet             (Label)
 ```
 
-3. Nastav v Inspectore:
+2. Nastav:
 
 | Uzol | Nastavenie |
 |---|---|
-| `Pozadie` | Texture `pozadie.png` · Offset → Centered **vypnúť** |
-| `Zem` | Position `640, 246` |
-| `CollisionShape2D` pod `Zem` | RectangleShape2D, Size `1280, 48` |
-| Záhony | Position `600, 196` · `652, 196` · `704, 196` · `756, 196` |
-| `Vykup` | Position `997, 200` |
-| `CollisionShape2D` pod `Vykup` | RectangleShape2D, Size `60, 40` |
-| `Napoveda` pod `Vykup` | Text `E predať mrkvu (5 $)` · Horizontal Alignment `Center` · Size `200, 16` · Position `-100, -76` · Font Size `10`, Outline Size `5`, Outline Color `231a2b` |
-| `Hrac` | Position `400, 200` · Ordering → Z Index `1` |
-| `Napis` | Position `8, 6` · Font Size `14`, Outline Size `5`, Outline Color `231a2b` |
+| `Batoh` | Layer `2` · Visible **vypnúť** · Process → Mode `Always` (beží, aj keď hra stojí) |
+| `Tma` | Color `08060a`, priehľadnosť A `230` · Size `384, 216` |
+| `Vnutro` | Texture `batoh.png` · Position `30, 0` · Size `324, 216` |
+| `Peniaze` | Texture `peniaze.png` · Position `252, 32` · Size `59, 31` |
+| `Mrkva` | Texture `mrkva.png` · Position `121, 122` · Size `44, 54` |
+| `Semena` | Texture `semena.png` · Position `68, 126` · Size `38, 46` |
+| každý `Pocet` | Horizontal Alignment `Center` · Size `60, 14` · Font Size `8`, Outline Size `4`, Font Outline Color `1d1628` |
+| `Pocet` Position | pod `Peniaze` `-1, 31` · pod `Mrkva` `-8, 54` · pod `Semena` `-11, 46` |
 
-4. Ulož ako `svet.tscn`. Uzlu `Vykup` pridaj skript `vykup.gd`:
+   Všetkým štyrom TextureRect nastav najprv **Expand Mode** `Ignore Size` (inak sa nedajú zmenšiť) a **Texture → Filter** `Linear`. Kreslené veci majú byť hladké, nie pixelové.
+
+3. Ulož ako `batoh.tscn` a pridaj skript `batoh.gd`:
 
 ```gdscript
-extends Area2D
+extends CanvasLayer
+
+@onready var hrac = $"../Hrac"
+
+
+# B otvorí a zavrie batoh. Kým je otvorený, hra stojí.
+func _process(_delta):
+	if Input.is_action_just_pressed("batoh"):
+		visible = not visible
+		get_tree().paused = visible
+
+	# Vec je v batohu vidieť, len keď ju máš.
+	$Peniaze.visible = hrac.peniaze > 0
+	$Mrkva.visible = hrac.mrkvy > 0
+	$Semena.visible = hrac.semena > 0
+	$Peniaze/Pocet.text = str(hrac.peniaze) + " $"
+	$Mrkva/Pocet.text = str(hrac.mrkvy) + "x"
+	$Semena/Pocet.text = str(hrac.semena) + "x"
+```
+
+## 7. Svet
+
+1. **Scene → New Scene** → **2D Scene**, názov `Svet`. V Inspectore zapni **Ordering → Y Sort Enabled**. To je tá hĺbka.
+2. Poskladaj:
+
+```
+Svet                    (Node2D)
+├─ Zem                  (Sprite2D)
+├─ Nalada               (CanvasModulate)
+├─ Jazero               (StaticBody2D)
+│  └─ CollisionShape2D
+├─ Chata                (StaticBody2D)
+│  ├─ Obrazok           (Sprite2D)
+│  ├─ CollisionShape2D
+│  └─ Svetlo            (PointLight2D)
+├─ Los                  (StaticBody2D)
+│  ├─ Obrazok           (Sprite2D)
+│  └─ CollisionShape2D
+├─ Vykup                (StaticBody2D)
+│  ├─ Obrazok           (Sprite2D)
+│  ├─ CollisionShape2D
+│  ├─ Dosah             (Area2D)
+│  │  └─ CollisionShape2D
+│  ├─ Napoveda          (Label)
+│  └─ Svetlo            (PointLight2D)
+├─ Ohen                 (potiahni ohen.tscn)
+├─ Zahon až Zahon6      (potiahni zahon.tscn, potom 5× Ctrl+D)
+├─ Strom až Strom16     (potiahni strom.tscn, potom Ctrl+D)
+├─ Hrac                 (potiahni hrac.tscn)
+├─ Obrazovka            (CanvasLayer)
+│  └─ Napis             (Label)
+└─ Batoh                (potiahni batoh.tscn)
+```
+
+3. Nastav hlavné uzly:
+
+| Uzol | Nastavenie |
+|---|---|
+| `Zem` | Texture `zem.png` · Centered **vypnúť** · Z Index `-1` |
+| `Nalada` | Color `9ea8db` (studený podvečer) |
+| `Jazero` | Position `130, 385` |
+| `Chata` | Position `150, 190` |
+| `Los` | Position `636, 120` |
+| `Vykup` | Position `610, 360` |
+| `Ohen` | Position `330, 158` |
+| `Hrac` | Position `300, 220` |
+| `Napis` | Position `6, 4` · Font Size `10`, Outline Size `4`, Font Outline Color `1d1628` |
+
+4. Nastav, čo je v nich. Každá kolízia má svoj **nový** tvar:
+
+| Uzol | Nastavenie |
+|---|---|
+| `Jazero` → CollisionShape2D | CapsuleShape2D, Radius `46`, Height `180` · Rotation `90` |
+| `Chata` → Obrazok | Texture `chata.png` · Offset `0, -47` |
+| `Chata` → CollisionShape2D | RectangleShape2D, Size `104, 36` · Position `0, -18` |
+| `Chata` → Svetlo | Position `0, -14` · Color `ffc76b` · Energy `0.5` · Texture `svetlo.png` · Texture Scale `0.7` |
+| `Los` → Obrazok | Texture `los.png` · Offset `0, -23` · Flip H zapnúť |
+| `Los` → CollisionShape2D | RectangleShape2D, Size `40, 10` · Position `0, -5` |
+| `Vykup` → Obrazok | Texture `vykup.png` · Offset `0, -30` |
+| `Vykup` → CollisionShape2D | RectangleShape2D, Size `68, 20` · Position `0, -10` |
+| `Vykup` → Dosah → CollisionShape2D | RectangleShape2D, Size `60, 24` · Position `0, 10` |
+| `Vykup` → Napoveda | Text `E predať mrkvu (5 $)` · Horizontal Alignment `Center` · Size `160, 14` · Position `-80, -82` · Z Index `6` · Font Size `8`, Outline Size `4`, Font Outline Color `1d1628` |
+| `Vykup` → Svetlo | Position `0, -20` · Color `ffc76b` · Energy `0.5` · Texture `svetlo.png` · Texture Scale `0.6` |
+
+5. Rozmiestni záhony a stromy. Stromy môžeš dať aj inam, je to tvoj les:
+
+   - Záhony: `440, 190` · `488, 190` · `536, 190` · `440, 246` · `488, 246` · `536, 246`
+   - Stromy: `40, 120` · `262, 96` · `420, 110` · `500, 84` · `576, 120` · `690, 170` · `30, 290` · `700, 300` · `290, 330` · `330, 470` · `470, 400` · `560, 466` · `686, 440` · `230, 474` · `400, 330` · `60, 474`
+
+6. Ulož ako `svet.tscn`. Uzlu `Vykup` pridaj skript `vykup.gd`:
+
+```gdscript
+extends StaticBody2D
 
 const CENA_MRKVY = 5
 const HLASKY = [
@@ -214,12 +348,12 @@ const HLASKY = [
 
 
 func _ready():
-	body_exited.connect(odisiel)
+	$Dosah.body_exited.connect(odisiel)
 
 
 func _process(_delta):
 	$Napoveda.visible = false
-	for kto in get_overlapping_bodies():
+	for kto in $Dosah.get_overlapping_bodies():
 		if kto.name == "Hrac":
 			$Napoveda.visible = true
 			if Input.is_action_just_pressed("pouzi"):
@@ -241,29 +375,31 @@ func odisiel(_kto):
 	$Napoveda.text = "E predať mrkvu (5 $)"
 ```
 
-5. Uzlu `Svet` pridaj skript `svet.gd`:
+7. Uzlu `Svet` pridaj skript `svet.gd`:
 
 ```gdscript
 extends Node2D
 
 
 func _process(_delta):
-	$Obrazovka/Napis.text = str($Hrac.peniaze) + " $\nMrkvy: " + str($Hrac.mrkvy)
+	$Obrazovka/Napis.text = str($Hrac.peniaze) + " $\nB batoh"
 ```
 
-## 5. Hraj
+## 8. Hraj
 
 Stlač **F5** → **Select Current** (musíš mať otvorený `svet.tscn`).
 
-**Ovládanie:** A a D chôdza · medzerník skok · E zasadiť, pozbierať, predať · F8 vypne hru
+**Ovládanie:** W A S D chôdza · E zasadiť, pozbierať, predať · B batoh · F8 vypne hru
 
 ## Keď niečo nejde
 
 | Problém | Oprava |
 |---|---|
-| Farmár prepadne cez zem | `Zem` nemá CollisionShape2D alebo má zlú Size |
-| Vidím štyroch farmárov naraz | `Obrazok` → Hframes má byť `4` |
-| Svet je posunutý | `Pozadie` → vypni **Centered** |
+| Farmár je stále pred stromom alebo stále za ním | `Svet` → zapni **Y Sort Enabled** a skontroluj Offset obrázka |
+| Vidím osem farmárov naraz | `Obrazok` → Hframes má byť `8` |
+| Svet je posunutý | `Zem` → vypni **Centered** |
+| Batoh sa otvorí, ale už nezavrie | `Batoh` → Process → Mode má byť `Always` |
+| Veci v batohu sú obrovské | Expand Mode má byť `Ignore Size`, potom nastav Size |
 | E nič nerobí | V Input Map chýba `pouzi` alebo sa hráč nevolá `Hrac` |
 | `Node not found` | Uzol sa volá inak ako v zozname |
 
@@ -272,9 +408,9 @@ Stlač **F5** → **Select Current** (musíš mať otvorený `svet.tscn`).
 Toto je najdôležitejšia časť. Zmeň, spusti, pozri sa, čo sa stalo:
 
 1. V `zahon.gd` zmeň `CAS_RASTU` na `0.5`.
-2. Vo `vykup.gd` zmeň `CENA_MRKVY` na `50`. Si boháč.
-3. Do `HLASKY` pridaj vlastnú hlášku. Nezabudni na úvodzovky a čiarku.
-4. V `zahon.gd` zmeň `hrac.mrkvy += 1` na `+= 3`.
-5. Pridaj piaty záhon pred skleník.
+2. Uzlu `Nalada` daj farbu `4a5290`. Je noc a oheň zrazu vyzerá úplne inak.
+3. Do `HLASKY` vo `vykup.gd` pridaj vlastnú hlášku. Nezabudni na úvodzovky a čiarku.
+4. V `ohen.gd` zmeň `0.08` na `0.4`.
+5. Nakresli si vlastný strom a daj ho do `strom.tscn` namiesto môjho.
 
 **Deň 2:** noc, drzý los, vlci, ploty a pasce.

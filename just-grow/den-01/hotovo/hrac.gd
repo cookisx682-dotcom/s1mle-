@@ -1,33 +1,33 @@
 extends CharacterBody2D
 
 # Tieto čísla môžeš meniť a skúšať, čo to spraví.
-const RYCHLOST = 110.0
-const SKOK = 260.0
+const RYCHLOST = 90.0
 
-var peniaze = 10
+var peniaze = 0
+var semena = 6
 var mrkvy = 0
 var cas = 0.0
+var chrbtom = false
 
 
 # Spúšťa sa 60-krát za sekundu.
 func _physics_process(delta):
-	# 1. Gravitácia a skok
-	if not is_on_floor():
-		velocity += get_gravity() * delta
-	elif Input.is_action_just_pressed("ui_accept"):
-		velocity.y = -SKOK
-
-	# 2. Chôdza: A je -1, D je 1, nič je 0
-	var smer = Input.get_axis("vlavo", "vpravo")
-	velocity.x = smer * RYCHLOST
-
-	# 3. Otočenie obrázka a kroky
-	if smer != 0:
-		$Obrazok.flip_h = smer < 0
-		cas += delta
-		$Obrazok.frame = int(cas * 9) % 4
-	else:
-		$Obrazok.frame = 0
-
+	# 1. Chôdza do všetkých strán
+	var smer = Input.get_vector("vlavo", "vpravo", "hore", "dole")
+	velocity = smer * RYCHLOST
 	move_and_slide()
-	position.x = clamp(position.x, 20, 1105)
+	position.x = clamp(position.x, 15, 705)
+	position.y = clamp(position.y, 60, 470)
+
+	# 2. Otočenie: hore ukáže chrbát, dole tvár
+	if smer.x != 0:
+		$Obrazok.flip_h = smer.x < 0
+	if smer.y != 0:
+		chrbtom = smer.y < 0
+
+	# 3. Kroky: obrázky 0 až 3 sú spredu, 4 až 7 zozadu
+	var krok = 0
+	if smer != Vector2.ZERO:
+		cas += delta
+		krok = int(cas * 9) % 4
+	$Obrazok.frame = krok + (4 if chrbtom else 0)

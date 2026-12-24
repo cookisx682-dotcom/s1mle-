@@ -1,4 +1,4 @@
-extends Area2D
+extends StaticBody2D
 
 const CENA_MRKVY = 5
 const HLASKY = [
@@ -11,12 +11,12 @@ const HLASKY = [
 
 
 func _ready():
-	body_exited.connect(odisiel)
+	$Dosah.body_exited.connect(odisiel)
 
 
 func _process(_delta):
 	$Napoveda.visible = false
-	for kto in get_overlapping_bodies():
+	for kto in $Dosah.get_overlapping_bodies():
 		if kto.name == "Hrac":
 			$Napoveda.visible = true
 			if Input.is_action_just_pressed("pouzi"):

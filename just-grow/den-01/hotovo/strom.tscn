@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://obrazky/strom.png" id="1"]
+
+[sub_resource type="RectangleShape2D" id="t"]
+size = Vector2(12, 8)
+
+[node name="Strom" type="StaticBody2D"]
+
+[node name="Obrazok" type="Sprite2D" parent="."]
+texture = ExtResource("1")
+offset = Vector2(0, -49)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -4)
+shape = SubResource("t")

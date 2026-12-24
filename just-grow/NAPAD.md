@@ -1,12 +1,15 @@
 # Just Grow
 
-Kanada, divočina, večná zima. Máš chatu, jeden skleník a 10 dolárov. Treba niečo vypestovať a nedať to zožrať losovi ani zhabať polícii.
+Kanada, divočina, večná zima. Máš chatu, šesť záhonov a vrecko semien. Treba niečo vypestovať a nedať to zožrať losovi ani zhabať polícii.
 
-**Štýl:** 2D zboku, pixel art, vtipné.
+**Štýl:** vtipné, ale tmavšie. Dve grafiky:
+
+- **Svet:** pixel art zhora, hrubé obrysy, tiene, svetlo od ohňa a okien.
+- **Zblízka:** ručne kreslené atramentom. Batoh, obchod, stretnutia s políciou.
 
 ## Ako sa hrá
 
-- **Deň:** pestuješ v skleníku, lovíš ryby cez ľad, predávaš a staviaš.
+- **Deň:** pestuješ v záhonoch, lovíš ryby cez ľad, predávaš a staviaš.
 - **Noc:** prídu vlci, medveď a drzý los. Bránia ťa ploty, pasce a svetlá.
 - **Peniaze:** mrkva a ryby sú bezpečné, ale zarobia málo. Zakázaný tovar zarobí veľa, no rastie s ním pozornosť polície.
 
@@ -24,7 +27,7 @@ Všetko je vymyslené a zjednodušené. Kokaín sa nepestuje, zhadzuje ho z liet
 ## Polícia
 
 1. **Pýtajú sa:** strážnik Dave príde na kávu a obzerá sa.
-2. **Kontrola:** prehľadajú skleník. Tovar treba schovať.
+2. **Kontrola:** prehľadajú farmu aj batoh. Tovar treba schovať.
 3. **Razia:** prídu všetci naraz. Ukryť, podplatiť šiškou alebo ujsť na skútri.
 
 Kto to preženie, môže prísť o všetko. Poctivá farma je pomalšia, ale tiež sa ňou dá vyhrať.
