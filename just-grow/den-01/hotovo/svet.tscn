@@ -1,0 +1,71 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://svet.gd" id="1"]
+[ext_resource type="Texture2D" path="res://obrazky/pozadie.png" id="2"]
+[ext_resource type="PackedScene" path="res://hrac.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://zahon.tscn" id="4"]
+[ext_resource type="Script" path="res://vykup.gd" id="5"]
+
+[sub_resource type="RectangleShape2D" id="zemtvar"]
+size = Vector2(1280, 48)
+
+[sub_resource type="RectangleShape2D" id="vykuptvar"]
+size = Vector2(60, 40)
+
+[node name="Svet" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Pozadie" type="Sprite2D" parent="."]
+texture = ExtResource("2")
+centered = false
+
+[node name="Zem" type="StaticBody2D" parent="."]
+position = Vector2(640, 246)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zem"]
+shape = SubResource("zemtvar")
+
+[node name="Zahon" parent="." instance=ExtResource("4")]
+position = Vector2(600, 196)
+
+[node name="Zahon2" parent="." instance=ExtResource("4")]
+position = Vector2(652, 196)
+
+[node name="Zahon3" parent="." instance=ExtResource("4")]
+position = Vector2(704, 196)
+
+[node name="Zahon4" parent="." instance=ExtResource("4")]
+position = Vector2(756, 196)
+
+[node name="Vykup" type="Area2D" parent="."]
+position = Vector2(997, 200)
+script = ExtResource("5")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Vykup"]
+shape = SubResource("vykuptvar")
+
+[node name="Napoveda" type="Label" parent="Vykup"]
+offset_left = -100.0
+offset_top = -76.0
+offset_right = 100.0
+offset_bottom = -60.0
+theme_override_colors/font_outline_color = Color(0.137, 0.102, 0.169, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 10
+text = "E predať mrkvu (5 $)"
+horizontal_alignment = 1
+
+[node name="Hrac" parent="." instance=ExtResource("3")]
+z_index = 1
+position = Vector2(400, 200)
+
+[node name="Obrazovka" type="CanvasLayer" parent="."]
+
+[node name="Napis" type="Label" parent="Obrazovka"]
+offset_left = 8.0
+offset_top = 6.0
+offset_right = 160.0
+offset_bottom = 46.0
+theme_override_colors/font_outline_color = Color(0.137, 0.102, 0.169, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 14
