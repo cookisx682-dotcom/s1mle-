@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Svah</title>
+<meta name="description" content="Meria rýchlosť, skoky, čas a trasu na lyžiach.">
+<meta name="theme-color" content="#f3f6f9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Svah">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="home" class="screen">
+  <header class="bar"><h1>Svah</h1><button class="text" data-go="test">Skúška skoku</button></header>
+  <section id="install" class="note" hidden>
+    <b>Pridaj si Svah na plochu</b>
+    <p>V Safari ťukni na Zdieľať a potom Pridať na plochu. Otváraj ho odtiaľ, inak môže iPhone jazdy po týždni vymazať.</p>
+  </section>
+  <section id="unfinished" class="note" hidden>
+    <b>Máš nedokončenú jazdu</b><p id="unfinishedText"></p>
+    <div class="row"><button class="btn" id="resume">Pokračovať</button><button class="btn quiet" id="closeOld">Uložiť</button></div>
+  </section>
+  <section id="records" hidden><h2>Rekordy</h2><dl class="stats" id="recordList"></dl></section>
+  <section><h2>Jazdy</h2><div id="rides"></div></section>
+  <div class="dock"><p id="startMsg" role="alert"></p><button class="btn go" id="start">Štart</button></div>
+</main>
+
+<main id="live" class="screen" hidden>
+  <header class="bar"><span id="state" role="status">Hľadám GPS</span><span id="clock" class="num">0:00</span></header>
+  <p id="liveMsg" class="warn" role="alert"></p>
+  <div class="speed"><span id="speed" class="num">–</span><span>km/h</span></div>
+  <dl class="stats" id="liveStats"></dl>
+  <canvas id="liveTrack" class="track" role="img" aria-label="Trasa jazdy"></canvas>
+  <div class="dock two"><button class="btn quiet" id="stop">Ukončiť</button><button class="btn go" id="lock">Do vrecka</button></div>
+</main>
+
+<main id="detail" class="screen" hidden>
+  <header class="bar"><button class="text" data-go="home">Späť</button><button class="text danger" id="del">Vymazať</button></header>
+  <h1 id="dTitle"></h1><p id="dSub" class="sub"></p>
+  <dl class="stats" id="dStats"></dl>
+  <canvas id="dTrack" class="track tall" role="img" aria-label="Trasa jazdy"></canvas>
+  <div class="legend"><span>pomaly</span><i></i><span id="legendMax"></span><span class="lk">vlek</span><span class="jk">skok</span></div>
+  <section id="profile"><h2>Nadmorská výška</h2><p id="scrub" class="sub num"></p><canvas id="dAlt" class="alt" role="img" aria-label="Priebeh nadmorskej výšky v čase"></canvas></section>
+  <section id="jumpSec"><h2>Skoky</h2><div id="dJumps"></div></section>
+  <section id="runSec"><h2>Zjazdy</h2><div id="dRuns"></div></section>
+  <div class="dock two"><button class="btn quiet" id="gpx">Trasa GPX</button><button class="btn go" id="share">Zdieľať</button></div>
+</main>
+
+<main id="test" class="screen" hidden>
+  <header class="bar"><button class="text" data-go="home">Späť</button></header>
+  <h1>Skúška skoku</h1>
+  <p class="sub">Daj telefón do vrecka, vyskoč na mieste a pozri sa. Takto zistíš, či senzor funguje.</p>
+  <div class="speed"><span id="tH" class="num none">–</span><span>cm</span></div>
+  <p id="tMsg" class="sub" role="status"></p>
+  <div class="dock"><button class="btn go" id="tStart">Zapnúť senzor</button></div>
+</main>
+
+<div id="pocket" hidden>
+  <div class="dim"><span id="pClock" class="num">0:00</span><span id="pMax" class="num"></span><span id="pJump" class="num"></span></div>
+  <button id="unlock"><span>Podrž</span></button>
+</div>
+
+<dialog id="ask"><h2 id="askT"></h2><p id="askP"></p><form method="dialog" class="row"><button class="btn quiet" value="no">Späť</button><button class="btn go" id="askYes" value="yes"></button></form></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -20,3 +20,18 @@ Alebo si stiahni [Kazeta13.zip](kazeta13/Kazeta13.zip), rozbaľ ho a otvor `hra.
 - Svet preblikáva medzi realitou a anomáliou
 
 **Ovládanie:** WASD pohyb · myš rozhliadanie · E použiť · F baterka · Shift beh · Tab taška · M mapa · Esc pauza
+
+---
+
+# Svah
+
+Appka na lyžovanie do iPhonu. Meria rýchlosť, výšku a dĺžku skokov, čas, vzdialenosť a trasu cez GPS. Sama rozozná vlek od zjazdu, drží rekordy a jazdu sa dá zdieľať ako obrázok alebo GPX.
+
+**Otvoriť:** https://cookisx682-dotcom.github.io/s1mle-/lyze/
+
+1. V Safari Zdieľať, potom Pridať na plochu, a otváraj ju z plochy.
+2. Na svahu Štart, povoliť polohu a pohyb, potom Do vrecka. Displej nezamykaj bočným tlačidlom, meranie by sa zastavilo.
+
+Skoky sú odhad z času vo vzduchu. Jazdy zostávajú iba v telefóne.
+
+Testy: `node --test lyze/tests/core.test.mjs`
