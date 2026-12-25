@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Svah</title>
 <meta name="description" content="Meria rýchlosť, skoky, čas a trasu na lyžiach.">
-<meta name="theme-color" content="#f3f6f9">
+<meta name="theme-color" content="#0b1730">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Svah">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -16,6 +16,7 @@
 </head>
 <body>
 <main id="home" class="screen">
+  <canvas id="hero" aria-hidden="true"></canvas>
   <header class="bar"><h1>Svah</h1><button class="text" data-go="test">Skúška skoku</button></header>
   <section id="install" class="note" hidden>
     <b>Pridaj si Svah na plochu</b>
@@ -43,10 +44,10 @@
   <header class="bar"><button class="text" data-go="home">Späť</button><button class="text danger" id="del">Vymazať</button></header>
   <h1 id="dTitle"></h1><p id="dSub" class="sub"></p>
   <dl class="stats" id="dStats"></dl>
-  <canvas id="dTrack" class="track tall" role="img" aria-label="Trasa jazdy"></canvas>
+  <div class="map"><canvas id="dTrack" class="track tall" role="img" aria-label="Trasa jazdy"></canvas><div id="hud" class="num"></div><button class="btn go" id="play">Prehrať</button></div>
   <div class="legend"><span>pomaly</span><i></i><span id="legendMax"></span><span class="lk">vlek</span><span class="jk">skok</span></div>
   <section id="profile"><h2>Nadmorská výška</h2><p id="scrub" class="sub num"></p><canvas id="dAlt" class="alt" role="img" aria-label="Priebeh nadmorskej výšky v čase"></canvas></section>
-  <section id="jumpSec"><h2>Skoky</h2><div id="dJumps"></div></section>
+  <section id="jumpSec"><h2>Skoky</h2><p class="sub">Ťukni na skok a uvidíš ho.</p><div id="dJumps"></div></section>
   <section id="runSec"><h2>Zjazdy</h2><div id="dRuns"></div></section>
   <div class="dock two"><button class="btn quiet" id="gpx">Trasa GPX</button><button class="btn go" id="share">Zdieľať</button></div>
 </main>
@@ -63,6 +64,15 @@
 <div id="pocket" hidden>
   <div class="dim"><span id="pClock" class="num">0:00</span><span id="pMax" class="num"></span><span id="pJump" class="num"></span></div>
   <button id="unlock"><span>Podrž</span></button>
+</div>
+
+<div id="jumpView" role="dialog" aria-label="Skok" hidden>
+  <canvas id="jCanvas" aria-hidden="true"></canvas>
+  <div class="panel"><dl class="stats three" id="jStats"></dl><div class="row" style="margin:0"><button class="btn quiet" id="jClose">Späť</button><button class="btn go" id="jAgain">Znova</button></div></div>
+</div>
+<div id="party" role="dialog" aria-label="Rekord" hidden>
+  <canvas id="pCanvas" aria-hidden="true"></canvas>
+  <div class="panel"><div><h2 id="partyT"></h2><p id="partyK"></p><div class="big"><b id="partyV"></b><span id="partyU"></span></div><p class="sub" id="partyOld"></p><div id="partyMore"></div></div><button class="btn go" id="partyOk" style="flex:none">Pozrieť jazdu</button></div>
 </div>
 
 <dialog id="ask"><h2 id="askT"></h2><p id="askP"></p><form method="dialog" class="row"><button class="btn quiet" value="no">Späť</button><button class="btn go" id="askYes" value="yes"></button></form></dialog>

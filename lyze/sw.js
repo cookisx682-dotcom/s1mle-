@@ -1,6 +1,6 @@
 // Funguje bez signalu: najprv z telefonu, na pozadi sa stiahne nova verzia.
-const C = 'svah-1';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'core.js', 'store.js', 'draw.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const C = 'svah-2';
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'core.js', 'store.js', 'draw.js', 'scene.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('svah-') && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

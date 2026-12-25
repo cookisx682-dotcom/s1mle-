@@ -32,6 +32,8 @@ Appka na lyžovanie do iPhonu. Meria rýchlosť, výšku a dĺžku skokov, čas,
 1. V Safari Zdieľať, potom Pridať na plochu, a otváraj ju z plochy.
 2. Na svahu Štart, povoliť polohu a pohyb, potom Do vrecka. Displej nezamykaj bočným tlačidlom, meranie by sa zastavilo.
 
+Po jazde si ju vieš prehrať na trase a každý skok pozrieť v animácii.
+
 Skoky sú odhad z času vo vzduchu. Jazdy zostávajú iba v telefóne.
 
 Testy: `node --test lyze/tests/core.test.mjs`
