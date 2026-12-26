@@ -1,6 +1,6 @@
 # Tomy: hlava
 
-`tomy-hlava.blend` je model (Blender 5.1+), `stl/` sú diely už otočené na tlač, `hlava.py` ich vyrobí nanovo a `fyzika.py` počíta hod.
+`tomy-hlava.scad` je tá istá hlava ako kód pre OpenSCAD (rozmery hore sa dajú meniť). `tomy-hlava.blend` je model (Blender 5.1+), `stl/` sú diely už otočené na tlač, `hlava.py` ich vyrobí nanovo a `fyzika.py` počíta hod.
 
 ## Tlač
 PLA, tryska 0,4, vrstva 0,28 (0,2 pre krajší povrch), 3 steny, výplň 15 %, **bez podpier**. Skrupine daj brim 4 mm. Slicer: asi 475 g a 24 hodín pri pomalšom nastavení.
