@@ -170,6 +170,7 @@ module telo() color("#7d838f") difference() {   // len ukazka, netlacit
   hull() { kvader(-72,72,-64,64,-118,0); kvader(-63,63,-73,73,-118,0); }
   dieraZ(64.5,0,0,-20,e,$fn=160);
 }
+module tomy_diel(n) diel(n);   // pre tomy-telo.scad
 module diel(n) {
   if (n==1) skrupina();      if (n==2) tvar();        if (n==3) svetelny_box();
   if (n==4) oko();           if (n==5) zrenicka();    if (n==6) papula();
