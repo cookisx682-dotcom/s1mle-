@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Žuvačkomet</title>
+<style>
+:root{--bg:#f3f5ee;--ink:#1d2a1f;--mut:#5d6b5f;--line:#d3dacb;--card:#fff;--go:#2f7d3b;--hot:#c2410c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:20px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr) 300px}
+h1{font-size:22px;margin:0;grid-column:1/-1}
+.cam{position:relative;background:#101510;border-radius:12px;overflow:hidden;aspect-ratio:4/3}
+canvas,video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#stav{position:absolute;left:12px;bottom:12px;right:12px;padding:12px 16px;border-radius:8px;background:rgba(16,21,16,.82);color:#fff;font-size:20px;font-weight:600}
+#stav.hot{background:var(--hot)}#stav.go{background:var(--go)}
+aside{display:flex;flex-direction:column;gap:14px}
+button{font:inherit;font-weight:600;padding:11px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-align:left}
+button.p{background:var(--go);border-color:var(--go);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #86b88d;outline-offset:2px}
+label{display:grid;grid-template-columns:1fr auto;font-size:14px;color:var(--mut)}
+label output{color:var(--ink);font-variant-numeric:tabular-nums}
+label input{grid-column:1/-1;width:100%;accent-color:var(--go)}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;margin-bottom:10px}
+details>div{display:grid;gap:12px}
+p{margin:0;font-size:14px;color:var(--mut)}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<h1>Žuvačkomet</h1>
+<div class="cam"><video id="v" playsinline muted></video><canvas id="c"></canvas><div id="stav" role="status">Najprv zapni kameru</div></div>
+<aside>
+<button id="bCam" class="p">1. Zapnúť kameru</button>
+<button id="bZab" disabled>2. pripojiť krabičku</button>
+<button id="bMiesto" disabled>3. Uložiť moje miesto</button>
+<p id="rada">Sadni si tak, ako budeš pri hode, a potom ulož miesto. Krabička hodí len vtedy, keď máš hlavu tam.</p>
+<button id="bStop" disabled>Stop, odistiť</button>
+<button id="bRec" disabled>Nahrávať video</button>
+<details open><summary>Mierenie</summary><div>
+<label>Rýchlosť<output></output><input type="range" id="rychlost" min="30" max="100" value="60"></label>
+<label>Štart ramienka<output></output><input type="range" id="start" min="20" max="160" value="60"></label>
+<label>Zastavenie ramienka<output></output><input type="range" id="stop" min="20" max="160" value="110"></label>
+<button id="bSkus" disabled>Skúšobný hod do hrnčeka</button>
+<p>Postav hrnček tam, kde budeš mať ústa, a dolaď hod najprv naň.</p>
+</div></details>
+<details><summary>Ústa</summary><div>
+<label>Ako veľmi otvoriť<output></output><input type="range" id="prah" min="10" max="80" value="45"></label>
+<label>Ako dlho držať (ms)<output></output><input type="range" id="drzat" min="200" max="1500" step="100" value="500"></label>
+<p>Teraz: <span id="teraz">0</span> %</p>
+</div></details>
+</aside>
+</main>
+<script type="module">
+const $ = id => document.getElementById(id);
+const V = '0.10.21';
+const CDN = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${V}`;
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+const v = $('v'), c = $('c'), g = c.getContext('2d');
+let lm, port, pis, nabite = false, hadze = false, miesto = null, otvoreneOd = 0, musiZavriet = true, tvar = null, rec;
+
+const uloz = () => { try { localStorage.zuvackomet = JSON.stringify(Object.fromEntries(polia.map(p => [p.id, p.value]))); } catch {} };
+const polia = [...document.querySelectorAll('input[type=range]')];
+try { const s = JSON.parse(localStorage.zuvackomet || '{}'); polia.forEach(p => { if (s[p.id]) p.value = s[p.id]; }); } catch {}
+polia.forEach(p => {
+  const o = p.parentElement.querySelector('output');
+  const kresli = () => o.textContent = p.value;
+  p.oninput = kresli; kresli();
+  p.onchange = () => { uloz(); if (['rychlost', 'start', 'stop'].includes(p.id)) nastav(); };
+});
+
+function stav(t, trieda = '') { const s = $('stav'); if (s.textContent !== t) s.textContent = t; s.className = trieda; }
+
+// ---------- krabička cez USB ----------
+const posli = async t => { if (pis) try { await pis.write(new TextEncoder().encode(t + '\n')); } catch { odpojene(); } };
+const nastav = () => posli(`N ${$('start').value} ${$('stop').value} ${$('rychlost').value}`);
+function odpojene() { pis = null; port = null; nabite = hadze = false; $('bZab').textContent = '2. pripojiť krabičku'; $('bZab').disabled = false; $('bStop').disabled = true; }
+
+$('bZab').onclick = async () => {
+  if (!navigator.serial) return stav('Otvor stránku v Chrome alebo Edge na počítači', 'hot');
+  try { port = await navigator.serial.requestPort(); await port.open({ baudRate: 115200 }); }
+  catch (e) { port = null; if (e.name !== 'NotFoundError') stav('Krabička sa nepripojila. Zavri Arduino IDE a skús znova.', 'hot'); return; }
+  pis = port.writable.getWriter();
+  $('bZab').textContent = 'Krabička je pripojená'; $('bZab').disabled = true; $('bStop').disabled = false;
+  citaj();
+};
+async function citaj() {
+  const r = port.readable.getReader(), d = new TextDecoder(); let b = '';
+  try {
+    for (;;) {
+      const { value, done } = await r.read(); if (done) break;
+      b += d.decode(value, { stream: true });
+      let i; while ((i = b.indexOf('\n')) >= 0) { sprava(b.slice(0, i).trim()); b = b.slice(i + 1); }
+    }
+  } catch {}
+  odpojene();
+}
+function sprava(s) {
+  if (s === 'KRABICKA') nastav();
+  if (s === 'NABITE') { nabite = true; musiZavriet = true; otvoreneOd = 0; }
+  if (s.startsWith('ODISTENE')) nabite = false;
+  if (s === 'HOTOVO') hadze = false;
+}
+setInterval(() => posli('H'), 250);
+$('bSkus').onclick = () => { if (nabite) { hadze = true; nabite = false; posli('F'); setTimeout(() => hadze = false, 4000); } else stav('Najprv stlač tlačidlo na krabičke'); };
+$('bStop').onclick = () => { nabite = false; posli('X'); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) posli('X'); });
+
+// ---------- kamera a ústa ----------
+$('bCam').onclick = async () => {
+  $('bCam').disabled = true; stav('Načítavam, chvíľu to trvá');
+  try {
+    v.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720, facingMode: 'user' } });
+    await v.play();
+  } catch { $('bCam').disabled = false; return stav('Kamera nejde. Povoľ ju v prehliadači.', 'hot'); }
+  try {
+    const { FaceLandmarker, FilesetResolver } = await import(`${CDN}/vision_bundle.mjs`);
+    lm = await FaceLandmarker.createFromOptions(await FilesetResolver.forVisionTasks(`${CDN}/wasm`), {
+      baseOptions: { modelAssetPath: MODEL }, runningMode: 'VIDEO', numFaces: 2 });
+  } catch (e) { console.error(e); $('bCam').disabled = false; return stav('Rozpoznávanie sa nenačítalo. Skontroluj internet.', 'hot'); }
+  $('bCam').textContent = 'Kamera beží';
+  ['bZab', 'bMiesto', 'bRec'].forEach(i => $(i).disabled = false);
+  slucka();
+};
+$('bMiesto').onclick = () => {
+  if (!tvar) return stav('Nevidím ťa v kamere', 'hot');
+  miesto = { x: tvar.x, y: tvar.y, h: tvar.h };
+  $('bMiesto').textContent = '3. Miesto uložené, uložiť znova';
+};
+
+function zmeraj(b) {
+  const W = v.videoWidth, H = v.videoHeight, p = i => ({ x: b[i].x * W, y: b[i].y * H });
+  const d = (a, e) => Math.hypot(a.x - e.x, a.y - e.y);
+  const hore = p(13), dole = p(14), sirka = d(p(78), p(308)), oci = d(p(33), p(263));
+  // Poloha a veľkosť sa merajú z hornej pery a očí, tie sa pri otvorení úst nehýbu.
+  // Otvorenie voči šírke úst, 100 % = ústa vysoké ako široké.
+  return { usta: Math.round(100 * d(hore, dole) / sirka), x: hore.x, y: hore.y, h: oci, sirka };
+}
+const naMieste = () => miesto && Math.abs(tvar.x - miesto.x) < miesto.h * .25 && Math.abs(tvar.y - miesto.y) < miesto.h * .25 && Math.abs(tvar.h / miesto.h - 1) < .1;
+
+function slucka() {
+  requestAnimationFrame(slucka);
+  if (!v.videoWidth) return;
+  if (c.width !== v.videoWidth) { c.width = v.videoWidth; c.height = v.videoHeight; }
+  const t = performance.now();
+  const f = lm.detectForVideo(v, t).faceLandmarks;
+  g.clearRect(0, 0, c.width, c.height);
+  tvar = f.length === 1 ? zmeraj(f[0]) : null;
+  if (miesto) kruh(miesto.x, miesto.y, miesto.h * .25, '#ffffffaa');
+  if (tvar) kruh(tvar.x, tvar.y, tvar.sirka * .6, naMieste() ? '#6ee07f' : '#ffb35c');
+  $('bSkus').disabled = !nabite;
+  $('teraz').textContent = tvar ? tvar.usta : 0;
+  rozhodni(f.length, t);
+}
+function kruh(x, y, r, farba) { g.beginPath(); g.arc(x, y, r, 0, 7); g.lineWidth = 5; g.strokeStyle = farba; g.stroke(); }
+
+function rozhodni(tvari, t) {
+  const otvorene = tvar && tvar.usta >= +$('prah').value;
+  if (tvar && !otvorene) musiZavriet = false;
+  const moze = nabite && tvar && naMieste() && otvorene && !musiZavriet;
+  if (!moze) otvoreneOd = 0; else if (!otvoreneOd) otvoreneOd = t;
+
+  if (hadze) return stav('Letí!', 'go');
+  if (tvari > 1) return stav('V zábere smie byť len jeden človek', 'hot');
+  if (!tvar) return stav('Nevidím ťa v kamere');
+  if (!pis) return stav(otvorene ? 'Vidím otvorené ústa' : 'Vidím ťa. Skús otvoriť ústa.', otvorene ? 'go' : '');
+  if (!miesto) return stav('Ulož svoje miesto');
+  if (!nabite) return stav('Polož žuvačku na lyžičku a stlač tlačidlo na krabičke');
+  if (!naMieste()) return stav('Vráť hlavu do krúžku', 'hot');
+  if (musiZavriet) return stav('Nabité. Najprv zavri ústa.', 'hot');
+  if (!otvorene) return stav('Nabité. Otvor ústa!', 'hot');
+  if (t - otvoreneOd < +$('drzat').value) return stav('Drž…', 'hot');
+  hadze = true; nabite = false; posli('F');
+  setTimeout(() => hadze = false, 4000);
+}
+
+// ---------- video ----------
+$('bRec').onclick = () => {
+  if (rec) return rec.stop();
+  const kusy = [], typ = ['video/mp4', 'video/webm'].find(x => MediaRecorder.isTypeSupported(x));
+  rec = new MediaRecorder(v.srcObject, { mimeType: typ, videoBitsPerSecond: 8e6 });
+  rec.ondataavailable = e => kusy.push(e.data);
+  rec.onstop = () => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(kusy, { type: typ }));
+    a.download = 'zuvackomet.' + typ.split('/')[1]; a.click();
+    rec = null; $('bRec').textContent = 'Nahrávať video';
+  };
+  rec.start(); $('bRec').textContent = 'Zastaviť a uložiť video';
+};
+</script>
+</body>
+</html>
