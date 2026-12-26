@@ -29,7 +29,7 @@ PLA, tryska 0,4, 3 steny, výplň 15 %, bez podpier. Vrstva 0,28, diely 16 až 2
 - guma 3 mm (14 × 30 mm) na doraz, filc na dno misky a na opierku
 
 ## Skladanie
-1. Z okna rámu vyštikni priečku. Motorček MG996R vlož zvonka a priskrutkuj.
+1. Z okna rámu odpíľ stĺpik v tvare Y (len drží mostík pri tlači) a zabrús ho. Motorček MG996R vlož zvonka a priskrutkuj.
 2. Koleso priskrutkuj na okrúhlu páku a nasaď na motorček, zubami k osi ramienka.
 3. Ramienko a rúrku navleč na os M4. Musí sa točiť voľne. Potom misku a filc.
 4. Na spodok dorazu nalep gumu a doraz priskrutkuj medzi bočnice.

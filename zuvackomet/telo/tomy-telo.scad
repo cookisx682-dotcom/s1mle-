@@ -167,7 +167,7 @@ module diel(n,u=0) {
 }
 module toc(u) translate([0,PY,PZ]) rotate([u,0,0]) translate([0,-PY,-PZ]) children();
 module na_tlac(n) {
-  if (n==14) rotate([180,0,0]) skrinka(); if (n==15) translate([0,0,-DZ+4]) { ram(); kv(XP,XP+S+.2,GY-1,GY+1,GZ-10.5,GZ+31.1); } // priecka v okne sa po tlaci vystikne
+  if (n==14) rotate([180,0,0]) skrinka(); if (n==15) translate([0,0,-DZ+4]) { ram(); translate([XP,GY,0]) rotate([90,0,90]) linear_extrude(S+.2) polygon([[-2,GZ-10.5],[2,GZ-10.5],[2,GZ+25.1],[8,GZ+31.1],[-8,GZ+31.1],[-2,GZ+25.1]]); } // stlpik v okne sa po tlaci odpili
   if (n==16) rotate([0,-90,0]) translate([6,0,0]) ramienko();  if (n==17) translate([0,0,-PZ+1]) miska();
   if (n==18) rotate([0,-90,0]) translate([-8,0,0]) koleso();    if (n==19) rotate([0,-90,0]) translate([-XL,0,0]) rurka();
   if (n==20) rotate([-STOP,0,0]) translate([0,-PY,-PZ]) doraz(); if (n==21) translate([0,0,-RZ]) smyklavka();
