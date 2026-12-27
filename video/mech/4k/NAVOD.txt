@@ -1,0 +1,17 @@
+MY FIRST MECH v 4K
+
+Potrebuješ: Windows, grafickú kartu a Blender 5.3 alebo novší (zadarmo na blender.org).
+
+1. Rozbaľ celý priečinok na disk. Aspoň 5 GB voľného miesta.
+2. Spusti 1_TEST.bat
+   Spraví jednu snímku z každej scény do priečinka "test" a odhadne, koľko potrvá celý film.
+3. Spusti 2_RENDER_4K.bat
+   Vyrenderuje 960 snímok do priečinka "frames". Môžeš ho kedykoľvek zavrieť,
+   pri ďalšom spustení pokračuje tam, kde skončil.
+4. Spusti 3_SPOJ_VIDEO.bat
+   Spojí snímky, popisy a zvuk do súboru MY_FIRST_MECH_4K.mp4.
+
+Ak test napíše "graficka karta sa nenasla", aktualizuj ovládač karty.
+Ak je to pomalé, otvor 2_RENDER_4K.bat v Poznámkovom bloku a za "render.py" dopíš
+ -- samples=64
+Obraz bude o trochu menej čistý, ale render rýchlejší.
