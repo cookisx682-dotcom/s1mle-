@@ -156,6 +156,17 @@ module hrud() color(Akcent) difference() {
 }
 module hp() translate([0,-76]) polygon([[-46,36],[46,36],[46,12],[34,12],[34,-4],[22,-4],[22,-20],[14,-20],[14,-34],[-14,-34],[-14,-20],[-22,-20],[-22,-4],[-34,-4],[-34,12],[-46,12]]);
 
+// 26 SKUSKA: tenka doska, na ktorej overis motorceky, skrutky a tlacidlo
+module skuska() difference() {
+  union() { cube([82,64,2.4]); translate([68,54,0]) cylinder(r=4,h=9); }
+  translate([15-10.25,32-10.4-10.3,-e]) cube([20.5,41.4,9]);
+  for (x=[-5,5], y=[-24.75,24.75]) translate([15+x,32+y,-e]) cylinder(r=1.7,h=9);
+  translate([42-6.5,32-11.8,-e]) cube([13,23.6,9]);
+  for (y=[-14,14]) translate([42,32+y,-e]) cylinder(r=.8,h=9,$fn=16);
+  translate([68,14,-e]) cylinder(r=6.1,h=9);
+  translate([62,34,-e]) cylinder(r=1.7,h=9); translate([73,34,-e]) cylinder(r=2.15,h=9);
+  translate([68,54,-e]) cylinder(r=1.3,h=12);
+}
 // ---------- motorceky na ukazku ----------
 module mg996r() color(Oranz) { kv(16+43.5-37,59.5,GY-10,GY+10,GZ-10.2,GZ+30.7); kv(30.2,32.8,GY-10,GY+10,GZ-17,GZ+37.6); osX(3,GY,GZ,16.5,30); osX(10,GY,GZ,16.1,18.5); }
 module sg90(u=0) color(Oranz) translate([NM[0],NM[1],0]) rotate(45) { kv(-11.4,11.4,-6.1,6.1,-43.5,-21); kv(-16.1,16.1,-6.1,6.1,-27.6,-25.15);
@@ -171,7 +182,7 @@ module na_tlac(n) {
   if (n==16) rotate([0,-90,0]) translate([6,0,0]) ramienko();  if (n==17) translate([0,0,-PZ+1]) miska();
   if (n==18) rotate([0,-90,0]) translate([-8,0,0]) koleso();    if (n==19) rotate([0,-90,0]) translate([-XL,0,0]) rurka();
   if (n==20) rotate([-STOP,0,0]) translate([0,-PY,-PZ]) doraz(); if (n==21) translate([0,0,-RZ]) smyklavka();
-  if (n==22) rotate([180,0,0]) noha(); if (n==23) rotate([-90,0,0]) hrud();
+  if (n==26) skuska(); if (n==22) rotate([180,0,0]) noha(); if (n==23) rotate([-90,0,0]) hrud();
 }
 module hlava() for (n=[1:13]) { tomy_diel(n); if (len(search(n,[4,5,11,13]))>0) mirror([1,0,0]) tomy_diel(n); }
 

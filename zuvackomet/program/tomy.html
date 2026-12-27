@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Žuvačkomet</title>
+<title>Tomy</title>
 <style>
-:root{--bg:#f3f5ee;--ink:#1d2a1f;--mut:#5d6b5f;--line:#d3dacb;--card:#fff;--go:#2f7d3b;--hot:#c2410c}
+:root{--bg:#eef1f3;--ink:#1f2329;--mut:#59616d;--line:#d0d6dc;--card:#fff;--go:#0c7a77;--hot:#c2410c}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
 main{max-width:1080px;margin:auto;padding:20px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr) 300px}
 h1{font-size:22px;margin:0;grid-column:1/-1}
-.cam{position:relative;background:#101510;border-radius:12px;overflow:hidden;aspect-ratio:4/3}
+.cam{position:relative;background:#14171c;border-radius:12px;overflow:hidden;aspect-ratio:4/3}
 canvas,video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-#stav{position:absolute;left:12px;bottom:12px;right:12px;padding:12px 16px;border-radius:8px;background:rgba(16,21,16,.82);color:#fff;font-size:20px;font-weight:600}
+#stav{position:absolute;left:12px;bottom:12px;right:12px;padding:12px 16px;border-radius:8px;background:rgba(20,23,28,.84);color:#fff;font-size:20px;font-weight:600}
 #stav.hot{background:var(--hot)}#stav.go{background:var(--go)}
 aside{display:flex;flex-direction:column;gap:14px}
 button{font:inherit;font-weight:600;padding:11px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-align:left}
 button.p{background:var(--go);border-color:var(--go);color:#fff}
 button:disabled{opacity:.45;cursor:default}
-button:focus-visible,input:focus-visible{outline:3px solid #86b88d;outline-offset:2px}
+button:focus-visible,input:focus-visible{outline:3px solid #6cc4c1;outline-offset:2px}
 label{display:grid;grid-template-columns:1fr auto;font-size:14px;color:var(--mut)}
 label output{color:var(--ink);font-variant-numeric:tabular-nums}
 label input{grid-column:1/-1;width:100%;accent-color:var(--go)}
@@ -31,21 +31,26 @@ p{margin:0;font-size:14px;color:var(--mut)}
 </head>
 <body>
 <main>
-<h1>Žuvačkomet</h1>
+<h1>Tomy</h1>
 <div class="cam"><video id="v" playsinline muted></video><canvas id="c"></canvas><div id="stav" role="status">Najprv zapni kameru</div></div>
 <aside>
 <button id="bCam" class="p">1. Zapnúť kameru</button>
-<button id="bZab" disabled>2. pripojiť krabičku</button>
+<button id="bZab" disabled>2. Pripojiť Tomyho</button>
 <button id="bMiesto" disabled>3. Uložiť moje miesto</button>
-<p id="rada">Sadni si tak, ako budeš pri hode, a potom ulož miesto. Krabička hodí len vtedy, keď máš hlavu tam.</p>
+<p>Sadni si tak, ako budeš pri hode, a potom ulož miesto. Tomy hodí len vtedy, keď máš hlavu tam a stlačíš mu tlačidlo na hrudi.</p>
 <button id="bStop" disabled>Stop, odistiť</button>
 <button id="bRec" disabled>Nahrávať video</button>
-<details open><summary>Mierenie</summary><div>
-<label>Rýchlosť<output></output><input type="range" id="rychlost" min="30" max="100" value="60"></label>
-<label>Štart ramienka<output></output><input type="range" id="start" min="20" max="160" value="60"></label>
-<label>Zastavenie ramienka<output></output><input type="range" id="stop" min="20" max="160" value="110"></label>
+<details open><summary>Hod</summary><div>
+<label>Ramienko v pokoji<output></output><input type="range" id="start" min="55" max="105" value="80"></label>
+<p>Posúvaj po 1, kým ramienko len ľahko nesadne na opierku. Motorček nesmie bzučať.</p>
+<label>Rýchlosť (%)<output></output><input type="range" id="rychlost" min="40" max="100" step="5" value="100"></label>
 <button id="bSkus" disabled>Skúšobný hod do hrnčeka</button>
-<p>Postav hrnček tam, kde budeš mať ústa, a dolaď hod najprv naň.</p>
+<p>Pri rýchlosti pod 100 žuvačka z papule nemusí vyletieť. Nízka rýchlosť je len na skúšku ramienka bez žuvačky.</p>
+</div></details>
+<details open><summary>Hlava</summary><div>
+<label>Stred krku<output></output><input type="range" id="stred" min="75" max="105" value="90"></label>
+<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="pozeraj" checked style="width:auto">Tomy sa na mňa pozerá</label>
+<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="opacne" style="width:auto">Otočiť smer pohľadu</label>
 </div></details>
 <details><summary>Ústa</summary><div>
 <label>Ako veľmi otvoriť<output></output><input type="range" id="prah" min="10" max="80" value="45"></label>
@@ -62,29 +67,35 @@ const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/f
 const v = $('v'), c = $('c'), g = c.getContext('2d');
 let lm, port, pis, nabite = false, hadze = false, miesto = null, otvoreneOd = 0, musiZavriet = true, tvar = null, rec;
 
-const uloz = () => { try { localStorage.zuvackomet = JSON.stringify(Object.fromEntries(polia.map(p => [p.id, p.value]))); } catch {} };
-const polia = [...document.querySelectorAll('input[type=range]')];
-try { const s = JSON.parse(localStorage.zuvackomet || '{}'); polia.forEach(p => { if (s[p.id]) p.value = s[p.id]; }); } catch {}
+const uloz = () => { try { localStorage.tomy = JSON.stringify(Object.fromEntries([...polia.map(p => [p.id, p.value]), ...prepinace.map(p => [p.id, p.checked])])); } catch {} };
+const polia = [...document.querySelectorAll('input[type=range]')], prepinace = [$('pozeraj'), $('opacne')];
+try { const s = JSON.parse(localStorage.tomy || '{}'); polia.forEach(p => { if (s[p.id]) p.value = s[p.id]; }); prepinace.forEach(p => { if (p.id in s) p.checked = s[p.id]; }); } catch {}
 polia.forEach(p => {
   const o = p.parentElement.querySelector('output');
   const kresli = () => o.textContent = p.value;
   p.oninput = kresli; kresli();
-  p.onchange = () => { uloz(); if (['rychlost', 'start', 'stop'].includes(p.id)) nastav(); };
+  p.onchange = () => { uloz(); if (['rychlost', 'start', 'stred'].includes(p.id)) nastav(); };
 });
+
+prepinace.forEach(p => p.onchange = uloz);
 
 function stav(t, trieda = '') { const s = $('stav'); if (s.textContent !== t) s.textContent = t; s.className = trieda; }
 
-// ---------- krabička cez USB ----------
+// ---------- Tomy cez USB ----------
 const posli = async t => { if (pis) try { await pis.write(new TextEncoder().encode(t + '\n')); } catch { odpojene(); } };
-const nastav = () => posli(`N ${$('start').value} ${$('stop').value} ${$('rychlost').value}`);
-function odpojene() { pis = null; port = null; nabite = hadze = false; $('bZab').textContent = '2. pripojiť krabičku'; $('bZab').disabled = false; $('bStop').disabled = true; }
+let cakaNastavenie = 0;
+const nastav = () => { cakaNastavenie = performance.now(); posli(`N ${$('start').value} ${$('rychlost').value} ${$('stred').value}`); };
+// Príkaz na hod. Ak ho Arduino do 0,4 s nepotvrdí, zostane nabité a skúsi sa znova.
+let cakaHod = 0;
+function hod() { hadze = true; cakaHod = performance.now(); posli('F'); setTimeout(() => { if (cakaHod) { cakaHod = 0; hadze = false; otvoreneOd = 0; } }, 400); setTimeout(() => hadze = false, 4000); }
+function odpojene() { pis = null; port = null; nabite = hadze = false; $('bZab').textContent = '2. Pripojiť Tomyho'; $('bZab').disabled = false; $('bStop').disabled = true; }
 
 $('bZab').onclick = async () => {
   if (!navigator.serial) return stav('Otvor stránku v Chrome alebo Edge na počítači', 'hot');
-  try { port = await navigator.serial.requestPort(); await port.open({ baudRate: 115200 }); }
-  catch (e) { port = null; if (e.name !== 'NotFoundError') stav('Krabička sa nepripojila. Zavri Arduino IDE a skús znova.', 'hot'); return; }
+  try { port = await navigator.serial.requestPort(); await port.open({ baudRate: 19200 }); }
+  catch (e) { port = null; if (e.name !== 'NotFoundError') stav('Tomy sa nepripojil. Zavri Arduino IDE a skús znova.', 'hot'); return; }
   pis = port.writable.getWriter();
-  $('bZab').textContent = 'Krabička je pripojená'; $('bZab').disabled = true; $('bStop').disabled = false;
+  $('bZab').textContent = 'Tomy je pripojený'; $('bZab').disabled = true; $('bStop').disabled = false;
   citaj();
 };
 async function citaj() {
@@ -99,13 +110,25 @@ async function citaj() {
   odpojene();
 }
 function sprava(s) {
-  if (s === 'KRABICKA') nastav();
+  if (s === 'TOMY') nastav();
+  if (s === 'NASTAVENE') cakaNastavenie = 0;
   if (s === 'NABITE') { nabite = true; musiZavriet = true; otvoreneOd = 0; }
-  if (s.startsWith('ODISTENE')) nabite = false;
+  if (s.startsWith('ODISTENE')) { nabite = false; cakaHod = 0; }
   if (s === 'HOTOVO') hadze = false;
 }
-setInterval(() => posli('H'), 250);
-$('bSkus').onclick = () => { if (nabite) { hadze = true; nabite = false; posli('F'); setTimeout(() => hadze = false, 4000); } else stav('Najprv stlač tlačidlo na krabičke'); };
+setInterval(() => {
+  posli('H');
+  if (pis && cakaNastavenie && performance.now() - cakaNastavenie > 2500) nastav();
+  if (pis && !nabite && !hadze && $('pozeraj').checked) posli('G ' + pohlad());
+}, 250);
+// Kam sa má Tomy pozrieť. Oči sú od seba asi 9 cm, tvár je od osi hlavy asi 25 cm.
+function pohlad() {
+  if (!tvar) return 0;
+  const stred = miesto ? miesto.x : v.videoWidth / 2;
+  const u = Math.atan((tvar.x - stred) / tvar.h * 9 / 25) * 180 / Math.PI;
+  return Math.round(Math.max(-15, Math.min(15, $('opacne').checked ? u : -u)));
+}
+$('bSkus').onclick = () => { if (nabite) hod(); };
 $('bStop').onclick = () => { nabite = false; posli('X'); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) posli('X'); });
 
@@ -151,7 +174,7 @@ function slucka() {
   tvar = f.length === 1 ? zmeraj(f[0]) : null;
   if (miesto) kruh(miesto.x, miesto.y, miesto.h * .25, '#ffffffaa');
   if (tvar) kruh(tvar.x, tvar.y, tvar.sirka * .6, naMieste() ? '#6ee07f' : '#ffb35c');
-  $('bSkus').disabled = !nabite;
+  $('bSkus').disabled = !nabite || hadze;
   $('teraz').textContent = tvar ? tvar.usta : 0;
   rozhodni(f.length, t);
 }
@@ -168,13 +191,12 @@ function rozhodni(tvari, t) {
   if (!tvar) return stav('Nevidím ťa v kamere');
   if (!pis) return stav(otvorene ? 'Vidím otvorené ústa' : 'Vidím ťa. Skús otvoriť ústa.', otvorene ? 'go' : '');
   if (!miesto) return stav('Ulož svoje miesto');
-  if (!nabite) return stav('Polož žuvačku na lyžičku a stlač tlačidlo na krabičke');
+  if (!nabite) return stav('Hoď žuvačku do veka na hlave a stlač tlačidlo na hrudi');
   if (!naMieste()) return stav('Vráť hlavu do krúžku', 'hot');
   if (musiZavriet) return stav('Nabité. Najprv zavri ústa.', 'hot');
   if (!otvorene) return stav('Nabité. Otvor ústa!', 'hot');
   if (t - otvoreneOd < +$('drzat').value) return stav('Drž…', 'hot');
-  hadze = true; nabite = false; posli('F');
-  setTimeout(() => hadze = false, 4000);
+  hod();
 }
 
 // ---------- video ----------
@@ -185,7 +207,7 @@ $('bRec').onclick = () => {
   rec.ondataavailable = e => kusy.push(e.data);
   rec.onstop = () => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(kusy, { type: typ }));
-    a.download = 'zuvackomet.' + typ.split('/')[1]; a.click();
+    a.download = 'tomy.' + typ.split('/')[1]; a.click();
     rec = null; $('bRec').textContent = 'Nahrávať video';
   };
   rec.start(); $('bRec').textContent = 'Zastaviť a uložiť video';
