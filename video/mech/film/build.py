@@ -2,9 +2,9 @@
 import json, sys, os
 D = {k: v for x in ("s04", "s05", "s06") for k, v in json.load(open(f"{sys.argv[1]}/{x}.json")).items()}
 #   id, point, shot start, from frame, to frame, dx, dy, title, line, colour
-L = [("motor", "MOTOR", 8, 17, 52, -300, -170, "MOTOR", "makes the rotation", "#ff8a3c"), ("gears", "GEARS", 8, 23, 54, 120, 90, "GEARS", "turn speed into force", "#ff8a3c"), ("knee", "KNEE", 8, 66, 84, 330, 90, "KNEE", "bends the leg", "#4cc9ff"),
+L = [("motor", "MOTOR", 8, 17, 52, -300, -170, "MOTOR", "makes the rotation", "#ff8a3c"), ("gears", "GEARS", 8, 17, 57, 120, 90, "GEARS", "add force", "#ff8a3c"), ("knee", "KNEE", 8, 60, 84, 330, 90, "KNEE", "bends", "#4cc9ff"),
      ("ctrl", "CONTROLLER", 11.5, 28, 60, 300, -250, "CONTROLLER", "runs every command", "#4cc9ff"),
-     ("kid", "KID", 14, 17, 48, 0, -30, "KID", "5.1 m", "#4cc9ff"), ("crate", "CRATE", 14, 23, 48, -250, -120, "CRATE", "5.2 m", "#ff8a3c"), ("gear", "GEAR", 14, 29, 48, -170, -150, "GEAR", "6.2 m", "#ff8a3c")]
+     ("kid", "KID", 14, 17, 48, 0, -30, "KID", "5.1 m", "#4cc9ff"), ("crate", "CRATE", 14, 23, 48, 170, 110, "CRATE", "5.2 m", "#ff8a3c"), ("gear", "GEAR", 14, 29, 48, -170, -150, "GEAR", "6.2 m", "#ff8a3c")]
 H = []; J = []
 for id_, p, s0, a, b, dx, dy, t, sub, c in L:
     P = D[p]; st = s0+(a-1)/24; d = (b-a+1)/24; idx = list(range(a-1, b)); n = len(idx)
@@ -58,7 +58,7 @@ html = f'''<!doctype html>
       const tl = gsap.timeline({{ paused: true }});
       {(chr(10)+"      ").join(J)}
       tl.fromTo("#scrim", {{ opacity: 0 }}, {{ opacity: 1, duration: .5 }}, 27.5);
-      ["#l1", "#l2", "#l3"].forEach((id, i) => tl.fromTo(id, {{ opacity: 0, y: 26 }}, {{ opacity: 1, y: 0, duration: .4, ease: "power3.out" }}, 27.66 + i * .14));
+      ["#l1", "#l2", "#l3"].forEach((id, i) => tl.fromTo(id, {{ opacity: 0, y: 26 }}, {{ opacity: 1, y: 0, duration: .4, ease: "power3.out" }}, 27.54 + i * .07));
       tl.fromTo("#black", {{ opacity: .6 }}, {{ opacity: 0, duration: .3, ease: "none" }}, 0);
       tl.to("#black", {{ opacity: 1, duration: .25, ease: "none" }}, 29.73);
       window.__timelines["main"] = tl;

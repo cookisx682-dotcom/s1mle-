@@ -30,11 +30,11 @@
       <div id="motor" class="clip lab" data-start="8.6667" data-duration="1.5000" data-track-index="2" data-layout-allow-overflow>
         <div id="motor-m" class="mv"><svg class="ln" style="left:-300px;top:-170px" width="300" height="170"><path id="motor-l" d="M300 170 L0 0" stroke="#ff8a3c" stroke-width="3" fill="none" pathLength="1" stroke-dasharray="1" /></svg><i class="dot" style="background:#ff8a3c"></i><div id="motor-t" class="tx" style="left:-300px;top:-170px"><b>MOTOR</b><span style="color:#ff8a3c">makes the rotation</span></div></div>
       </div>
-      <div id="gears" class="clip lab" data-start="8.9167" data-duration="1.3333" data-track-index="2" data-layout-allow-overflow>
-        <div id="gears-m" class="mv"><svg class="ln" style="left:0px;top:0px" width="120" height="90"><path id="gears-l" d="M0 0 L120 90" stroke="#ff8a3c" stroke-width="3" fill="none" pathLength="1" stroke-dasharray="1" /></svg><i class="dot" style="background:#ff8a3c"></i><div id="gears-t" class="tx" style="left:120px;top:90px"><b>GEARS</b><span style="color:#ff8a3c">turn speed into force</span></div></div>
+      <div id="gears" class="clip lab" data-start="8.6667" data-duration="1.7083" data-track-index="2" data-layout-allow-overflow>
+        <div id="gears-m" class="mv"><svg class="ln" style="left:0px;top:0px" width="120" height="90"><path id="gears-l" d="M0 0 L120 90" stroke="#ff8a3c" stroke-width="3" fill="none" pathLength="1" stroke-dasharray="1" /></svg><i class="dot" style="background:#ff8a3c"></i><div id="gears-t" class="tx" style="left:120px;top:90px"><b>GEARS</b><span style="color:#ff8a3c">add force</span></div></div>
       </div>
-      <div id="knee" class="clip lab" data-start="10.7083" data-duration="0.7917" data-track-index="2" data-layout-allow-overflow>
-        <div id="knee-m" class="mv"><svg class="ln" style="left:0px;top:0px" width="330" height="90"><path id="knee-l" d="M0 0 L330 90" stroke="#4cc9ff" stroke-width="3" fill="none" pathLength="1" stroke-dasharray="1" /></svg><i class="dot" style="background:#4cc9ff"></i><div id="knee-t" class="tx" style="left:330px;top:90px"><b>KNEE</b><span style="color:#4cc9ff">bends the leg</span></div></div>
+      <div id="knee" class="clip lab" data-start="10.4583" data-duration="1.0417" data-track-index="2" data-layout-allow-overflow>
+        <div id="knee-m" class="mv"><svg class="ln" style="left:0px;top:0px" width="330" height="90"><path id="knee-l" d="M0 0 L330 90" stroke="#4cc9ff" stroke-width="3" fill="none" pathLength="1" stroke-dasharray="1" /></svg><i class="dot" style="background:#4cc9ff"></i><div id="knee-t" class="tx" style="left:330px;top:90px"><b>KNEE</b><span style="color:#4cc9ff">bends</span></div></div>
       </div>
       <div id="ctrl" class="clip lab" data-start="12.6250" data-duration="1.3750" data-track-index="2" data-layout-allow-overflow>
         <div id="ctrl-m" class="mv"><svg class="ln" style="left:0px;top:-250px" width="300" height="250"><path id="ctrl-l" d="M0 250 L300 0" stroke="#4cc9ff" stroke-width="3" fill="none" pathLength="1" stroke-dasharray="1" /></svg><i class="dot" style="background:#4cc9ff"></i><div id="ctrl-t" class="tx" style="left:300px;top:-250px"><b>CONTROLLER</b><span style="color:#4cc9ff">runs every command</span></div></div>
@@ -43,7 +43,7 @@
         <div id="kid-m" class="mv"><div id="kid-t" class="tx" style="left:0px;top:-30px"><b>KID</b><span style="color:#4cc9ff">5.1 m</span></div></div>
       </div>
       <div id="crate" class="clip lab" data-start="14.9167" data-duration="1.0833" data-track-index="2" data-layout-allow-overflow>
-        <div id="crate-m" class="mv"><svg class="ln" style="left:-250px;top:-120px" width="250" height="120"><path id="crate-l" d="M250 120 L0 0" stroke="#ff8a3c" stroke-width="3" fill="none" pathLength="1" stroke-dasharray="1" /></svg><i class="dot" style="background:#ff8a3c"></i><div id="crate-t" class="tx" style="left:-250px;top:-120px"><b>CRATE</b><span style="color:#ff8a3c">5.2 m</span></div></div>
+        <div id="crate-m" class="mv"><svg class="ln" style="left:0px;top:0px" width="170" height="110"><path id="crate-l" d="M0 0 L170 110" stroke="#ff8a3c" stroke-width="3" fill="none" pathLength="1" stroke-dasharray="1" /></svg><i class="dot" style="background:#ff8a3c"></i><div id="crate-t" class="tx" style="left:170px;top:110px"><b>CRATE</b><span style="color:#ff8a3c">5.2 m</span></div></div>
       </div>
       <div id="gear" class="clip lab" data-start="15.1667" data-duration="0.8333" data-track-index="2" data-layout-allow-overflow>
         <div id="gear-m" class="mv"><svg class="ln" style="left:-170px;top:-150px" width="170" height="150"><path id="gear-l" d="M170 150 L0 0" stroke="#ff8a3c" stroke-width="3" fill="none" pathLength="1" stroke-dasharray="1" /></svg><i class="dot" style="background:#ff8a3c"></i><div id="gear-t" class="tx" style="left:-170px;top:-150px"><b>GEAR</b><span style="color:#ff8a3c">6.2 m</span></div></div>
@@ -61,13 +61,13 @@
       tl.fromTo("#motor-l",{strokeDashoffset:1},{strokeDashoffset:0,duration:.25,ease:"power2.out"},8.6667);
       tl.fromTo("#motor-t",{opacity:0},{opacity:1,duration:.2},8.8067);
       tl.to("#motor",{opacity:0,duration:.16},9.9867);
-      tl.fromTo("#gears-m",{x:1005.7,y:872.9},{keyframes:{x:[1005.7, 999.5, 993.2, 986.7, 980.1, 973.4, 966.7, 959.8, 952.9, 946.0, 939.1, 932.2, 925.4, 918.6, 911.9, 905.3, 898.9, 892.6, 886.4, 880.5, 874.8, 869.2, 864.0, 859.0, 854.2, 849.7, 845.6, 841.7, 838.2, 835.0, 832.1, 829.5],y:[872.9, 873.5, 874.1, 874.6, 875.0, 875.4, 875.8, 876.0, 876.2, 876.4, 876.5, 876.5, 876.4, 876.3, 876.1, 875.8, 875.5, 875.1, 874.7, 874.3, 873.8, 873.3, 872.7, 872.2, 871.6, 871.0, 870.5, 869.9, 869.4, 868.9, 868.4, 868.0]},ease:"none",duration:1.2917,immediateRender:false},8.9167);
-      tl.fromTo("#gears-l",{strokeDashoffset:1},{strokeDashoffset:0,duration:.25,ease:"power2.out"},8.9167);
-      tl.fromTo("#gears-t",{opacity:0},{opacity:1,duration:.2},9.0567);
-      tl.to("#gears",{opacity:0,duration:.16},10.0700);
-      tl.fromTo("#knee-m",{x:851.5,y:1016.8},{keyframes:{x:[851.5, 857.0, 863.7, 871.4, 880.1, 889.4, 899.2, 909.1, 919.1, 928.8, 938.1, 946.7, 954.5, 961.3, 966.8, 971.0, 973.6, 974.6, 974.8],y:[1016.8, 988.9, 960.5, 932.1, 904.3, 877.4, 851.7, 827.5, 805.1, 784.5, 766.0, 749.5, 735.2, 723.2, 713.5, 706.2, 701.5, 699.3, 698.8]},ease:"none",duration:0.7500,immediateRender:false},10.7083);
-      tl.fromTo("#knee-l",{strokeDashoffset:1},{strokeDashoffset:0,duration:.25,ease:"power2.out"},10.7083);
-      tl.fromTo("#knee-t",{opacity:0},{opacity:1,duration:.2},10.8483);
+      tl.fromTo("#gears-m",{x:954.0,y:853.3},{keyframes:{x:[954.0, 976.7, 994.9, 1007.5, 1013.5, 1011.7, 1005.7, 999.5, 993.2, 986.7, 980.1, 973.4, 966.7, 959.8, 952.9, 946.0, 939.1, 932.2, 925.4, 918.6, 911.9, 905.3, 898.9, 892.6, 886.4, 880.5, 874.8, 869.2, 864.0, 859.0, 854.2, 849.7, 845.6, 841.7, 838.2, 835.0, 832.1, 829.5, 821.9, 805.4, 783.0],y:[853.3, 858.9, 863.8, 867.9, 870.8, 872.3, 872.9, 873.5, 874.1, 874.6, 875.0, 875.4, 875.8, 876.0, 876.2, 876.4, 876.5, 876.5, 876.4, 876.3, 876.1, 875.8, 875.5, 875.1, 874.7, 874.3, 873.8, 873.3, 872.7, 872.2, 871.6, 871.0, 870.5, 869.9, 869.4, 868.9, 868.4, 868.0, 865.7, 860.0, 850.8]},ease:"none",duration:1.6667,immediateRender:false},8.6667);
+      tl.fromTo("#gears-l",{strokeDashoffset:1},{strokeDashoffset:0,duration:.25,ease:"power2.out"},8.6667);
+      tl.fromTo("#gears-t",{opacity:0},{opacity:1,duration:.2},8.8067);
+      tl.to("#gears",{opacity:0,duration:.16},10.1950);
+      tl.fromTo("#knee-m",{x:835.4,y:1140.4},{keyframes:{x:[835.4, 838.1, 840.0, 841.8, 844.1, 847.2, 851.5, 857.0, 863.7, 871.4, 880.1, 889.4, 899.2, 909.1, 919.1, 928.8, 938.1, 946.7, 954.5, 961.3, 966.8, 971.0, 973.6, 974.6, 974.8],y:[1140.4, 1128.0, 1111.6, 1091.6, 1068.8, 1043.6, 1016.8, 988.9, 960.5, 932.1, 904.3, 877.4, 851.7, 827.5, 805.1, 784.5, 766.0, 749.5, 735.2, 723.2, 713.5, 706.2, 701.5, 699.3, 698.8]},ease:"none",duration:1.0000,immediateRender:false},10.4583);
+      tl.fromTo("#knee-l",{strokeDashoffset:1},{strokeDashoffset:0,duration:.25,ease:"power2.out"},10.4583);
+      tl.fromTo("#knee-t",{opacity:0},{opacity:1,duration:.2},10.5983);
       tl.fromTo("#ctrl-m",{x:607.2,y:523.4},{keyframes:{x:[607.2, 623.4, 639.6, 655.8, 671.9, 688.0, 704.1, 719.9, 735.6, 751.1, 766.3, 781.3, 795.9, 810.1, 823.9, 837.3, 850.2, 862.6, 874.4, 885.6, 896.2, 906.2, 915.5, 924.0, 931.8, 938.8, 944.9, 950.2, 954.7, 958.2, 960.7, 962.2, 962.8],y:[523.4, 523.5, 523.6, 523.7, 523.9, 524.1, 524.5, 524.8, 525.2, 525.7, 526.3, 526.8, 527.5, 528.2, 528.9, 529.6, 530.4, 531.2, 532.1, 532.9, 533.7, 534.5, 535.3, 536.1, 536.8, 537.5, 538.1, 538.6, 539.1, 539.5, 539.7, 539.9, 540.0]},ease:"none",duration:1.3333,immediateRender:false},12.6250);
       tl.fromTo("#ctrl-l",{strokeDashoffset:1},{strokeDashoffset:0,duration:.25,ease:"power2.out"},12.6250);
       tl.fromTo("#ctrl-t",{opacity:0},{opacity:1,duration:.2},12.7650);
@@ -80,7 +80,7 @@
       tl.fromTo("#gear-l",{strokeDashoffset:1},{strokeDashoffset:0,duration:.25,ease:"power2.out"},15.1667);
       tl.fromTo("#gear-t",{opacity:0},{opacity:1,duration:.2},15.3067);
       tl.fromTo("#scrim", { opacity: 0 }, { opacity: 1, duration: .5 }, 27.5);
-      ["#l1", "#l2", "#l3"].forEach((id, i) => tl.fromTo(id, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: .4, ease: "power3.out" }, 27.66 + i * .14));
+      ["#l1", "#l2", "#l3"].forEach((id, i) => tl.fromTo(id, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: .4, ease: "power3.out" }, 27.54 + i * .07));
       tl.fromTo("#black", { opacity: .6 }, { opacity: 0, duration: .3, ease: "none" }, 0);
       tl.to("#black", { opacity: 1, duration: .25, ease: "none" }, 29.73);
       window.__timelines["main"] = tl;
