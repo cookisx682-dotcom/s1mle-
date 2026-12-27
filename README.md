@@ -37,3 +37,18 @@ Po jazde si ju vieš prehrať na trase a každý skok pozrieť v animácii.
 Skoky sú odhad z času vo vzduchu. Jazdy zostávajú iba v telefóne.
 
 Testy: `node --test lyze/tests/core.test.mjs`
+
+---
+
+# Dlžník
+
+3D hra z pohľadu prvej osoby v prehliadači, na PC aj na mobile. Mesto Kalná, jeseň 1994: podpísal si nesprávny papier a dlhuješ 50 000 kr najmilšej tete v meste.
+
+**Hrať:** https://cookisx682-dotcom.github.io/s1mle-/dlznik/
+
+- 11 misií, 2 konce, 4 druhy kšeftov, 15 schovaných holubov
+- 7 typov áut, 5 zbraní, polícia s piatimi stupňami hľadanosti
+- Garáž, kde kopíruješ kazety, 8 miestností, do ktorých sa dá vojsť
+- Deň, noc, dážď a tri rádiá
+
+**Ovládanie:** WASD pohyb · Shift beh · myš pohľad a útok · E akcia · F auto · 1–5 zbrane · R nabiť/rádio · Tab mobil · Esc pauza
