@@ -85,7 +85,7 @@ def s02(N):
         if any(q in o.name for q in ("wind", "statcore", "magnet", "bolt", "vent", "seam", "pin", "grill")): o.hide_render = True
     sl = ring("scanl", .24, .225, .004, 'z', (*ctr, .85), None, "cyan", 64, 0)
     cyl("hbeam", .19, .72, 'z', (*ctr, 1.19), None, beam("hb", (.02, .45, 1.), .10), 48, r2=.30, bevel=0).rotation_euler = (0, 0, 0)
-    pl = point("holol", (ctr[0], ctr[1], 1.22), (.08, .50, 1.), 8, .12); area("facel", (-5.6, -1.5, 1.7), (-4.7, -.84, 1.1), (1., .72, .5), 9, .4)
+    pl = point("holol", (ctr[0], ctr[1], 1.22), (.08, .50, 1.), 8, .12); area("facel", (-5.7, -1.5, 1.55), (-4.7, -.84, 1.1), (1., .74, .55), 26, .4)
     c = camera(32, 2.8)
     for f in range(1, N+1):
         h = .84+.68*out(seg(f, 2, 34), 2); key(m.base, f, rotation_euler=(0, 0, 1.0+f*.030)); key(sl, f, location=(*ctr, h), scale=(1, 1, 1) if f < 40 else (max(.01, 1-(f-40)*.2),)*3)
