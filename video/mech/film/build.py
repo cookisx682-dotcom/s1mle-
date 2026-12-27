@@ -1,5 +1,6 @@
 """Writes index.html: film + tracked labels + closing line. python build.py <folder with s04.json s05.json s06.json>"""
 import json, sys, os
+OFF = 8.                                          # film time of the old 5.5 s mark and later: +5.5 intro, +2.5 his-eyes shot
 D = {k: v for x in ("s04", "s05", "s06") for k, v in json.load(open(f"{sys.argv[1]}/{x}.json")).items()}
 #   id, point, shot start, from frame, to frame, dx, dy, title, line, colour
 L = [("motor", "MOTOR", 8, 17, 52, -300, -170, "MOTOR", "makes the rotation", "#ff8a3c"), ("gears", "GEARS", 8, 17, 57, 120, 90, "GEARS", "add force", "#ff8a3c"), ("knee", "KNEE", 8, 60, 84, 330, 90, "KNEE", "bends", "#4cc9ff"),
@@ -7,7 +8,7 @@ L = [("motor", "MOTOR", 8, 17, 52, -300, -170, "MOTOR", "makes the rotation", "#
      ("kid", "KID", 14, 17, 48, 0, -30, "KID", "5.1 m", "#4cc9ff"), ("crate", "CRATE", 14, 23, 48, 170, 110, "CRATE", "5.2 m", "#ff8a3c"), ("gear", "GEAR", 14, 29, 48, -170, -150, "GEAR", "6.2 m", "#ff8a3c")]
 H = []; J = []
 for id_, p, s0, a, b, dx, dy, t, sub, c in L:
-    P = D[p]; st = s0+(a-1)/24; d = (b-a+1)/24; idx = list(range(a-1, b)); n = len(idx)
+    P = D[p]; st = s0+OFF+(a-1)/24; d = (b-a+1)/24; idx = list(range(a-1, b)); n = len(idx)
     W, Ht = abs(dx), abs(dy); x0, y0 = min(0, dx), min(0, dy)
     line = "" if id_ == "kid" else f'<svg class="ln" style="left:{x0}px;top:{y0}px" width="{max(2,W)}" height="{max(2,Ht)}"><path id="{id_}-l" d="M{-x0} {-y0} L{dx-x0} {dy-y0}" stroke="{c}" stroke-width="3" fill="none" pathLength="1" stroke-dasharray="1" /></svg><i class="dot" style="background:{c}"></i>'
     H.append(f'''      <div id="{id_}" class="clip lab" data-start="{st:.4f}" data-duration="{d:.4f}" data-track-index="2" data-layout-allow-overflow>
@@ -43,24 +44,24 @@ html = f'''<!doctype html>
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="30" data-width="1920" data-height="1080">
-      <video id="film" class="clip" src="assets/film.mp4" data-start="0" data-duration="30" data-track-index="0" muted playsinline></video>
-      <audio id="score" src="assets/score.wav" data-start="0" data-duration="30" data-track-index="1" data-volume="1"></audio>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="40" data-width="1920" data-height="1080">
+      <video id="film" class="clip" src="assets/film.mp4" data-start="0" data-duration="40" data-track-index="0" muted playsinline></video>
+      <audio id="score" src="assets/score.wav" data-start="0" data-duration="40" data-track-index="1" data-volume="1"></audio>
 {chr(10).join(H)}
-      <div id="end" class="clip" data-start="27.5" data-duration="2.5" data-track-index="2">
+      <div id="end" class="clip" data-start="37.5" data-duration="2.5" data-track-index="2">
         <div id="scrim"></div>
         <div id="line"><span id="l1">EVERY GREAT</span><span id="l2">INVENTION STARTS</span><span id="l3">WITH AN IDEA.</span></div>
       </div>
-      <div id="fade" class="clip" data-start="0" data-duration="30" data-track-index="3"><div id="black"></div></div>
+      <div id="fade" class="clip" data-start="0" data-duration="40" data-track-index="3"><div id="black"></div></div>
     </div>
     <script>
       window.__timelines = window.__timelines || {{}};
       const tl = gsap.timeline({{ paused: true }});
       {(chr(10)+"      ").join(J)}
-      tl.fromTo("#scrim", {{ opacity: 0 }}, {{ opacity: 1, duration: .5 }}, 27.5);
-      ["#l1", "#l2", "#l3"].forEach((id, i) => tl.fromTo(id, {{ opacity: 0, y: 26 }}, {{ opacity: 1, y: 0, duration: .4, ease: "power3.out" }}, 27.54 + i * .07));
+      tl.fromTo("#scrim", {{ opacity: 0 }}, {{ opacity: 1, duration: .5 }}, 37.5);
+      ["#l1", "#l2", "#l3"].forEach((id, i) => tl.fromTo(id, {{ opacity: 0, y: 26 }}, {{ opacity: 1, y: 0, duration: .4, ease: "power3.out" }}, 37.54 + i * .07));
       tl.fromTo("#black", {{ opacity: .6 }}, {{ opacity: 0, duration: .3, ease: "none" }}, 0);
-      tl.to("#black", {{ opacity: 1, duration: .25, ease: "none" }}, 29.73);
+      tl.to("#black", {{ opacity: 1, duration: .25, ease: "none" }}, 39.73);
       window.__timelines["main"] = tl;
       tl.seek(0);
     </script>

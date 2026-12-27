@@ -1,18 +1,21 @@
-"""Score and sound effects for My First Mech, synthesised. 120 BPM, D minor -> D major, 30 s, cuts on beats."""
+"""Score and sound effects for My First Mech, synthesised. 120 BPM, D minor -> D major, 40 s, cuts on beats.
+Times in the main part are written on the 30 s cut; W() moves them to the 40 s film (intro +5.5, his-eyes shot +2.5, frozen step +2)."""
 import numpy as np, sys
 from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.io import wavfile
-SR = 48000; N = SR*30; rng = np.random.default_rng(4); B = .5
+SR = 48000; N = SR*40; rng = np.random.default_rng(4); B = .5
 ST = dict(s01=0, s02=3, s03=5.5, s04=8, s05=11.5, s06=14, s07=16, s08=19.5, s09=21.5, s10=24.5, s11=26.5, s12=27.5)
 at = lambda s, f: ST[s]+(f-1)/24+1/24*.6          # sound lands just after its picture
+RAW = [False]
 def flt(x, f, k='low', o=2): return sosfilt(butter(o, np.array(f)/(SR/2), k, output='sos'), x)
 def T(d): return np.arange(int(d*SR))/SR
 def env(d, a=.005, r=.1): t = T(d); return np.minimum(1, t/a)*np.minimum(1, np.maximum(0, (d-t)/r))
 hz = lambda m: 440*2**((m-69)/12)
+W = lambda t: t+5.5+(2.5 if t >= 5.49 else 0)+(2 if t >= 25.5 else 0)
 class Bus:
     def __init__(s): s.b = np.zeros((N+SR*6, 2))
-    def add(s, x, t, g=1., pan=0.):
-        i = int(t*SR); j = min(len(s.b), i+len(x))
+    def add(s, x, t, g=1., pan=0., raw=False):
+        i = int((t if raw or RAW[0] else W(t))*SR); j = min(len(s.b), i+len(x))
         if i < 0 or j <= i: return
         x = x[:j-i]; x = x if x.ndim == 2 else np.stack([x*np.cos((pan+1)*np.pi/4), x*np.sin((pan+1)*np.pi/4)], 1)*1.2; s.b[i:j] += x*g
 mus, wet, drm, fx, fxw = (Bus() for _ in range(5))
@@ -62,7 +65,7 @@ def groove(t0, t1, lvl=1., four=True):
 def bline(t0, t1, g=.30):
     t = t0; i = 0
     while t < t1-.01: r = CH[which(t)][0]-12; r = r if r > 32 else r+12; mus.add(bass(hz(r), .22), t, g*(1 if i % 2 == 0 else .7)); t += .25; i += 1
-for i in range(20): drm.add(snare(), 4.25+i*.0625, .02+.010*i)
+for i in range(20): drm.add(snare(), 12.25+i*.0625, .02+.010*i, raw=True)
 groove(5.5, 16); bline(5.5, 16); groove(19.5, 21.25, .85)
 for t in (18.8, 19.05, 19.3): drm.add(kick(), t, .5)
 t = 19.5
@@ -70,7 +73,7 @@ while t < 21.3: mus.add(bass(hz(38), .22), t, .28); t += .25
 # darkness -> activation
 x = saws(hz(26), 3.4, cut=260, a=.8, r=.5); mus.add(x, 21.5, .75); wet.add(x, 21.5, .2)
 for i, t in enumerate((24.5, 25.0, 25.5)): drm.add(kick(.8), t, .5+.08*i)
-pad("Bb", 23.0, 1.5, .24, 900, .02); pad("C", 24.5, 1.3, .26, 1200, .3, .1); arp(23.0, 25.75, lambda t: "Bb" if t < 24.5 else "C", .06, .125, br=.8)
+pad("Bb", 23.0, 1.5, .24, 900, .02); pad("C", 24.5, 1.3, .26, 1200, .3, .1); arp(23.0, 25.5, lambda t: "Bb" if t < 24.5 else "C", .06, .125, br=.8)
 pad("G", 26.3, 1.3, .26, 1500, .5, .3)
 # finale
 for c, t, d, g in (("D", 27.5, 2.5, .42),): pad(c, t, d, g, 3000, .02, 1.6)
@@ -109,14 +112,43 @@ fx.add(servo(.62, 90, 260), at("s10", 6), .22, .2); fx.add(servo(.5, 240, 110), 
 S = at("s10", 32); x = boom(3.2, 34); fx.add(x, S, .95); fxw.add(x, S, .3); x = clank(210, .9); fx.add(x, S, .34); fxw.add(x, S, .25)
 u = T(1.3); fx.add(sum(np.sin(2*np.pi*q*u) for q in (1480, 2110, 2790))*np.exp(-u*4)*(rng.random(len(u)) > .4)*np.abs(np.sin(2*np.pi*15*u)), S+.05, .018, -.4)
 for t, d, g in ((3, .5, .12), (5.5, .5, .15), (11.5, .45, .13), (14, .5, .13), (24.5, .5, .10), (27.5, 1.2, .24)): fx.add(whoosh(d, 250, 6500, .85), t-d*.85, g)
+# ------------------------------------------------ added scenes, real film times
+RAW[0] = True; fr = lambda t0, f: t0+(f-1)/24+.025
+def square(f, d=.11): t = T(d); return flt(np.sign(np.sin(2*np.pi*f*t))*.5, 3800)*env(d, .002, .03)
+# 0.0 calculator: a toy tune on calculator beeps that slowly becomes the score
+x = clank(1900, .10); fx.add(x, fr(0, 8), .30); fx.add(square(hz(74), .09), fr(0, 9), .16); fx.add(square(hz(81), .16), fr(0, 9)+.09, .16); fxw.add(square(hz(81), .16), fr(0, 9)+.09, .10)
+fx.add(servo(.62, 200, 520), fr(0, 17), .09); fx.add(whoosh(.6, 400, 6000), fr(0, 16), .16)
+for i in range(5): x = clank(1500+240*i, .16); fx.add(x, fr(0, 20+i*2.6), .09, -.4+.2*i); fxw.add(x, fr(0, 20+i*2.6), .06)
+tune = (62, 69, 74, 69, 65, 69, 74, 77, 62, 69, 74, 69, 65, 72, 77, 81)
+for i in range(18): t = 1.+i*.25; x = square(hz(tune[i % 16]+(0 if t < 3.5 else 0)), .13); g = .075 if t < 3.5 else .05; mus.add(x, t, g, .3*(-1)**i); wet.add(x, t, .05)
+pad("Dm", 1.0, 2.5, .10, 700, .8); pad("F", 3.5, 2.0, .20, 1200, .15)
+for i in range(8): drm.add(hat(i % 2), 2.0+i*.25-(0 if i < 6 else 0), .14, .3)
+for i in range(4): drm.add(kick(.8), 3.5+i*.5, .42); mus.add(bass(hz(41), .22), 3.5+i*.5, .24); mus.add(bass(hz(41), .2), 3.75+i*.5, .16)
+u = T(1.25); f = 140+150*np.sin(np.pi*np.minimum(1, u/1.1)); p = 2*np.pi*np.cumsum(f)/SR; x = (np.sin(p)+.45*np.sin(3*p)+.2*np.sin(9*p))*env(1.25, .06, .15); fx.add(x, 2.02, .085)
+for i, m in enumerate((86, 90, 93)): fx.add(square(hz(m), .07), fr(2, 29)+i*.08, .10, -.3); fxw.add(square(hz(m), .07), fr(2, 29)+i*.08, .06)
+for i in range(6):                                               # cardboard feet
+    t = 3.5+.13+i*.354; n = T(.12); x = flt(rng.normal(0, 1, len(n)), 900)*np.exp(-n*45)*1.6+np.sin(2*np.pi*95*n)*np.exp(-n*38); fx.add(x, t, .26, .15*(-1)**i); fx.add(servo(.24, 230, 380), t-.2, .05, .15)
+fx.add(whoosh(.5, 250, 6500, .85), 5.5-.43, .13)
+# 11.0 through his eyes: the model comes out, everything stops, only a held chord and one heartbeat
+pad("Gm", 11.0, 1.1, .20, 1200, .2, .3); fx.add(whoosh(.95, 250, 7000, .93), fr(11, 6), .30); S0 = fr(11, 24); x = boom(1.6, 46); fx.add(x, S0, .42); fxw.add(x, S0, .2)
+x = keys(hz(86), 1.8)+keys(hz(81), 1.8)*.7; fxw.add(x, S0, .20); pad("C", S0, 1.35, .13, 700, .05, .3)
+for t in (S0+.42, S0+.56): drm.add(kick(.7), t, .30)
+fx.add(servo(.42, 180, 480), fr(11, 31), .12); fx.add(whoosh(.4, 300, 5000, .5), fr(11, 31), .14)
+for i in range(6): x = clank(900+170*i, .14); fx.add(x, fr(11, 32+i*1.4), .07, rng.uniform(-.7, .7)); fxw.add(x, fr(11, 32+i*1.4), .05)
+# 33.5 time stops: pitch falls away, dust hangs, then time is released
+FZ = 33.5; u = T(.7); x = np.sin(2*np.pi*np.cumsum(320*np.exp(-u*4.2)+30)/SR)*env(.7, .003, .3); fx.add(x, FZ, .42); fxw.add(x, FZ, .22)
+x = saws(hz(34), 2.0, cut=240, a=.1, r=.3); mus.add(x, FZ, .5)
+for i, m in enumerate((86, 81, 89, 82, 93, 86, 98)): x = keys(hz(m), 1.4); fxw.add(x, FZ+.15+i*.25, .12, .6*(-1)**i); mus.add(x, FZ+.15+i*.25, .05, .6*(-1)**i)
+fx.add(whoosh(1.1, 120, 1600, .5), FZ+.3, .22); fx.add(whoosh(.55, 250, 8000, .96), FZ+2-.53, .30)
+RAW[0] = False
 # ------------------------------------------------ mix
 def verb(x, d, cut):
     t = T(d); ir = np.stack([flt(rng.normal(0, 1, len(t)), cut)*np.exp(-t*6.0/d) for _ in (0, 1)], 1); ir /= np.sqrt((ir**2).sum(0)); return np.stack([fftconvolve(x[:, c], ir[:, c])[:len(x)] for c in (0, 1)], 1)
 music = mus.b+verb(wet.b, 2.4, 5200)*.9; k = np.ones(len(music))
 for i in range(int(5.5/B), int(21.5/B)):                          # side-chain pump under the kick
-    if 5.5 <= i*B < 16 or 19.5 <= i*B < 21.25: a = int(i*B*SR); n = int(.28*SR); k[a:a+n] *= 1-.45*np.exp(-np.arange(n)/SR*11)
+    if 5.5 <= i*B < 16 or 19.5 <= i*B < 21.25: a = int(W(i*B)*SR); n = int(.28*SR); k[a:a+n] *= 1-.45*np.exp(-np.arange(n)/SR*11)
 duck = np.ones(len(music))
-for t, d, g in ((at("s09", 34), .6, .35), (S, .9, .6)): a = int(t*SR); n = int(d*SR); duck[a:a+n] *= 1-g*np.exp(-np.arange(n)/SR*4)
+for t, d, g in ((at("s09", 34), .6, .35), (S, .9, .6)): a = int(W(t)*SR); n = int(d*SR); duck[a:a+n] *= 1-g*np.exp(-np.arange(n)/SR*4)
 mixd = (music*k[:, None]*duck[:, None]*1.0+drm.b*.80)+fx.b*1.05+verb(fxw.b, 2.8, 4200)*.9
 mixd = np.stack([flt(mixd[:, c], 28, 'high') for c in (0, 1)], 1)[:N]; mixd = np.tanh(mixd*1.15/np.percentile(np.abs(mixd), 99.7)*.8); tail = np.ones(N); n = int(.45*SR); tail[-n:] = np.linspace(1, 0, n)**1.5; mixd *= tail[:, None]; mixd *= .89/np.abs(mixd).max()
 wavfile.write(sys.argv[1], SR, (mixd*32767).astype(np.int16))

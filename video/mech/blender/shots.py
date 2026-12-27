@@ -294,7 +294,9 @@ def s12(N):
     setup(N, haze_amt=.24, haze=(.05, .12, .38), bloom=.7, ambient=.2, blur=.3)
 
 if __name__ == "__main__":
-    shot, mode = sys.argv[1:3]; N = SHOTS[shot]; globals()[shot](N); s = bpy.context.scene
+    shot, mode = sys.argv[1:3]
+    if shot[0] in "ab": import more; SHOTS.update(more.shots.SHOTS); globals().update({k: getattr(more, k) for k in SHOTS if hasattr(more, k)})
+    N = SHOTS[shot]; globals()[shot](N); s = bpy.context.scene
     if mode == "preview":
         s.render.resolution_percentage = int(sys.argv[4]); s.cycles.samples = 6; s.cycles.adaptive_threshold = .1
         for f in map(int, sys.argv[5].split(",")): s.frame_set(f); s.render.filepath = f"{sys.argv[3]}/{shot}_{f:04d}.jpg"; t = time.time(); bpy.ops.render.render(write_still=True); print("FRAME", shot, f, round(time.time()-t, 1), flush=True)
