@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="sk" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #f4f1ea; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Inter", sans-serif; color: #17181a; background: #f4f1ea; }
+      #title { position: absolute; left: 140px; top: 260px; font-size: 150px; line-height: 1; font-weight: 800; letter-spacing: -0.045em; }
+      #title span { display: block; }
+      #line { position: absolute; left: 140px; top: 650px; width: 780px; height: 10px; background: #ff5a36; transform-origin: left; }
+      .row { position: absolute; left: 140px; width: 780px; font-size: 64px; font-weight: 700; }
+      .row small { display: block; margin-top: 10px; font-size: 42px; font-weight: 500; color: #5c5e63; }
+      #r1 { top: 730px; } #r2 { top: 910px; } #r3 { top: 1090px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="5" data-width="1080" data-height="1920">
+      <h1 id="title" class="clip" data-start="0" data-duration="5" data-track-index="0"><span id="t1">Moje prvé</span><span id="t2">video.</span></h1>
+      <div id="line" class="clip" data-start="0" data-duration="5" data-track-index="1"></div>
+      <div id="r1" class="row clip" data-start="0" data-duration="5" data-track-index="2">HyperFrames<small>animácie</small></div>
+      <div id="r2" class="row clip" data-start="0" data-duration="5" data-track-index="3">FFmpeg<small>strih a spájanie</small></div>
+      <div id="r3" class="row clip" data-start="0" data-duration="5" data-track-index="4">Whisper<small>titulky z reči</small></div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#t2", { y: 90, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power4.out" }, 0.15);
+      tl.fromTo("#line", { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: "power3.inOut" }, 0.6);
+      ["#r1", "#r2", "#r3"].forEach((id, i) =>
+        tl.fromTo(id, { x: -60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 1.2 + i * 0.35));
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
