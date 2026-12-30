@@ -91,17 +91,30 @@ main{max-width:1000px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-le
 .res .item{align-items:flex-start}
 .res input[type=number]{width:86px;min-height:40px;padding:6px 8px}
 .conf{font-size:13px;color:var(--mute)}
+.src{color:var(--p);text-decoration:none;font-weight:600}.src:hover{text-decoration:underline}
 /* search */
 .list .item{cursor:pointer}
 .list .item:hover{background:var(--bg)}
 /* week */
-.week{display:flex;align-items:flex-end;gap:8px;height:190px;position:relative;padding-top:10px}
-.wk{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:13px;color:var(--mute)}
-.wk i{width:100%;max-width:44px;border-radius:10px 10px 4px 4px;background:var(--hero);min-height:3px}
-.wk i.over{background:#c21f1f}
-.wk.today span{color:var(--ink);font-weight:700}
-.goalline{position:absolute;left:0;right:0;border-top:2px dashed var(--mute);opacity:.6}
-.goalline span{position:absolute;right:0;top:-20px;font-size:12px;color:var(--mute)}
+.plot{position:relative;display:flex;align-items:flex-end;gap:var(--gap,8px);height:var(--ch,200px);padding-top:8px}
+.col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;cursor:pointer}
+.col small{font-size:12px;color:var(--mute);white-space:nowrap;opacity:0;transition:opacity .4s var(--d)}
+.col i{width:100%;max-width:44px;height:0;min-height:3px;border-radius:9px 9px 3px 3px;background:var(--bar,var(--hero));transition:height .8s cubic-bezier(.2,.9,.25,1.15) var(--d)}
+.col i.over{background:#c21f1f}
+.col.today i{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--bar,var(--hero))}
+.col.empty i{background:var(--line)}
+.plot.grow .col i{height:var(--h)}.plot.grow .col small{opacity:1}
+.gl{position:absolute;left:0;right:0;border-top:2px dashed var(--mute);opacity:0;transition:opacity .5s .6s;pointer-events:none}
+.plot.grow .gl{opacity:.6}
+.gl span{position:absolute;right:0;top:-19px;font-size:12px;color:var(--mute);background:var(--card);padding-left:4px}
+.lbls{display:flex;gap:var(--gap,8px);margin-top:6px}
+.lbls span{flex:1;text-align:center;font-size:12px;color:var(--mute);white-space:nowrap}
+.lbls span.today{color:var(--ink);font-weight:700}
+.chead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.chead h2{margin:0}
+.chead .note b{color:var(--ink);font-size:16px}
+#mini{--ch:120px}
+@media(prefers-reduced-motion:reduce){.col i,.col small,.gl{transition:none}}
 .big{font:800 34px/1 "Plus Jakarta Sans",sans-serif}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
 .stats div{background:var(--bg);border-radius:14px;padding:12px}
@@ -167,6 +180,10 @@ nav button.scanbtn.on span.ic{background:var(--ink);color:var(--bg)}
 <main>
   <!-- DNES -->
   <section class="view on" id="v-dnes">
+    <div class="card" id="minicard" role="button" tabindex="0" aria-label="Otvoriť prehľad" style="cursor:pointer">
+      <div class="chead"><h2>Posledných 7 dní</h2><span class="note" id="minisum"></span></div>
+      <div id="mini"></div>
+    </div>
     <div class="grid2">
       <div>
         <div class="card" id="meals"></div>
@@ -268,11 +285,13 @@ nav button.scanbtn.on span.ic{background:var(--ink);color:var(--bg)}
   <!-- PREHLAD -->
   <section class="view" id="v-prehlad">
     <div class="card">
-      <h2 id="wtitle">Posledných 7 dní</h2>
-      <div class="week" id="week"></div>
+      <div class="chead"><h2 id="wtitle">Posledných 7 dní</h2><span class="note" id="wsum"></span></div>
+      <div class="chips" id="wrange"><button class="chip on" data-n="7">7 dní</button><button class="chip" data-n="14">14 dní</button><button class="chip" data-n="30">30 dní</button></div>
+      <div class="chips" id="wmetric" style="margin-top:0"><button class="chip on" data-m="k">Kalórie</button><button class="chip" data-m="p">Bielkoviny</button><button class="chip" data-m="w">Voda</button></div>
+      <div id="week" style="--ch:220px;margin-top:6px"></div>
     </div>
     <div class="card">
-      <h2>Priemer za týždeň</h2>
+      <h2 id="avgtitle">Priemer za 7 dní</h2>
       <div class="stats" id="wstats"></div>
     </div>
     <div class="card">
@@ -285,10 +304,10 @@ nav button.scanbtn.on span.ic{background:var(--ink);color:var(--bg)}
 
 <nav><div>
   <button data-t="dnes" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8h-8z" fill="currentColor"/></svg>Dnes</button>
-  <button data-t="pridat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4-4"/></svg>Pridať</button>
+  <button data-t="prehlad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-7"/></svg>Prehľad</button>
   <button data-t="sken" class="scanbtn"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V6a2 2 0 0 1 2-2h2M17 4h2a2 2 0 0 1 2 2v2M21 16v2a2 2 0 0 1-2 2h-2M7 20H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.5"/></svg></span>Skener</button>
   <button data-t="napady"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Nápady</button>
-  <button data-t="prehlad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-7"/></svg>Prehľad</button>
+  <button data-t="pridat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4-4"/></svg>Pridať</button>
 </div></nav>
 
 <div id="toasts" aria-live="polite"></div>
@@ -488,6 +507,7 @@ function renderQuickTip(){
 }
 function renderAll(){
   renderHero(); renderMeals(); renderWater(); renderQuickTip();
+  if (S.tab === 'dnes') renderMini();
   if (S.tab === 'prehlad') renderWeek();
   if (S.tab === 'napady') renderIdeaHead();
 }
@@ -498,6 +518,7 @@ function setTab(t){
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + t));
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   if (t !== 'sken') stopCam();
+  if (t === 'dnes') renderMini();
   if (t === 'prehlad') renderWeek();
   if (t === 'napady') renderIdeaHead();
   if (t === 'pridat') renderList();
@@ -638,20 +659,30 @@ async function analyze(){
   if (!S.sample) { $('aistate').textContent = 'AI sa ešte načítava alebo tu nie je dostupná. Skús o chvíľu znova.'; return; }
   let useImg = !!S.img;
   try { if (useImg && !(await S.sample.limits()).images) { useImg = false; if (!hint) { $('aistate').textContent = 'Fotky tu AI nevie čítať – opíš jedlo textom.'; return; } } } catch {}
+  let web = false;
+  try { web = !!(await S.sample.limits()).webSearch; } catch {}
   $('vf').classList.add('busy'); $('analyze').disabled = true;
-  $('aistate').textContent = 'AI skúma tanier…';
-  $('sres').innerHTML = '<h2>Výsledok</h2><p class="load">Rozpoznávam jedlo a odhadujem porcie…</p>';
-  const prompt = `Si nutričný asistent v slovenskej aplikácii na počítanie kalórií. ${useImg ? 'Na fotke je jedlo.' : ''} ${hint ? 'Používateľ dopĺňa: "' + hint + '".' : ''}
-Rozpoznaj každú samostatnú položku jedla a nápoja, odhadni jej hmotnosť v gramoch podľa veľkosti taniera a príboru a vypočítaj kalórie a makroživiny pre tú porciu.
+  $('aistate').textContent = web ? 'AI rozpoznáva jedlo a hľadá jeho kalórie na internete… (15–30 s)' : 'AI skúma tanier…';
+  $('sres').innerHTML = `<h2>Výsledok</h2><p class="load">${web ? 'Rozpoznávam jedlo a overujem kalórie reálnych produktov na webe…' : 'Rozpoznávam jedlo a odhadujem porcie…'}</p>`;
+  const base = `Si nutričný asistent v slovenskej aplikácii na počítanie kalórií. ${useImg ? 'Na fotke je jedlo.' : ''} ${hint ? 'Používateľ dopĺňa: "' + hint + '".' : ''}
+Rozpoznaj každú samostatnú položku jedla a nápoja a odhadni jej hmotnosť v gramoch podľa veľkosti taniera, príboru či obalu.`;
+  const webPart = `
+Potom pre KAŽDÚ položku vyhľadaj na internete reálne nutričné hodnoty. Ak je na fotke vidieť obal, značku alebo názov (napr. Rajo, Tatranka, Milka, privátna značka Lidl/Tesco/Billa/Kaufland), nájdi presne ten produkt – na stránke výrobcu, obchodu alebo v kalorických tabuľkách (napr. kaloricketabulky.sk). Ak značka nie je vidieť, nájdi typický produkt predávaný na Slovensku. Zober hodnoty na 100 g zo zdroja a prepočítaj ich na odhadnutú porciu.`;
+  const fmt = `
 Odpovedz IBA JSON objektom v tvare:
-{"items":[{"name":"krátky slovenský názov","grams":číslo,"kcal":číslo,"p":bielkoviny_g,"c":sacharidy_g,"f":tuky_g}],"confidence":"vysoká|stredná|nízka","comment":"1 krátka veta po slovensky, napr. čo je ťažké odhadnúť"}
+{"items":[{"name":"krátky slovenský názov","product":"presný nájdený produkt a značka, alebo prázdne","grams":číslo,"kcal":číslo,"p":bielkoviny_g,"c":sacharidy_g,"f":tuky_g,"per100kcal":číslo,"sourceTitle":"názov stránky zdroja","sourceUrl":"https://…"}],"confidence":"vysoká|stredná|nízka","comment":"1 krátka veta po slovensky"}
+Hodnoty kcal/p/c/f sú pre celú porciu. ${web ? 'sourceUrl musí byť skutočná stránka, z ktorej si hodnoty vzal; ak si nič nenašiel, nechaj ho prázdny.' : 'sourceTitle a sourceUrl nechaj prázdne.'}
 Ak na fotke nie je jedlo, vráť "items":[] a vysvetli to v comment.`;
+  const opts = w => ({...(useImg ? {images: [S.img]} : {}), modelTier: 'default', ...(w ? {webSearch: true} : {})});
   try {
-    const res = await S.sample.json(prompt, useImg ? {images: [S.img], modelTier: 'default'} : {modelTier: 'default'});
-    const items = (Array.isArray(res?.items) ? res.items : []).filter(i => i && i.name).map(i => ({name: String(i.name).slice(0, 60), grams: Math.max(1, +i.grams || 100), kcal: +i.kcal || 0, p: +i.p || 0, c: +i.c || 0, f: +i.f || 0}));
-    S.scan = {items: items.map(i => ({...i, base: {...i}, on: true})), conf: res?.confidence, note: res?.comment};
+    let res, usedWeb = web;
+    try { res = await S.sample.json(base + (web ? webPart : '') + fmt, opts(web)); }
+    catch (e) { if (!web || e?.code === 'rate_limited' || e?.code === 'not_granted') throw e; usedWeb = false; $('aistate').textContent = 'Internet sa nepodaril, robím rýchly odhad…'; res = await S.sample.json(base + fmt, opts(false)); }
+    const url = u => /^https:\/\/[^\s"'<>]+$/.test(String(u || '')) ? String(u) : '';
+    const items = (Array.isArray(res?.items) ? res.items : []).filter(i => i && i.name).map(i => ({name: String(i.name).slice(0, 60), product: String(i.product || '').slice(0, 80), grams: Math.max(1, +i.grams || 100), kcal: +i.kcal || 0, p: +i.p || 0, c: +i.c || 0, f: +i.f || 0, per100: +i.per100kcal || 0, st: String(i.sourceTitle || '').slice(0, 60), su: usedWeb ? url(i.sourceUrl) : ''}));
+    S.scan = {items: items.map(i => ({...i, base: {...i}, on: true})), conf: res?.confidence, note: res?.comment, web: usedWeb};
     renderScan();
-    $('aistate').textContent = items.length ? 'Hotovo. Skontroluj gramy a pridaj.' : '';
+    $('aistate').textContent = items.length ? (usedWeb ? 'Hotovo – kalórie sú overené z internetu. Skontroluj gramy a pridaj.' : 'Hotovo. Skontroluj gramy a pridaj.') : '';
   } catch (e) {
     const msg = e?.code === 'rate_limited' ? 'AI je teraz vyťažená, skús to o minútu.' : e?.code === 'not_granted' ? 'AI nemá povolenie. Povoľ ho pri ďalšom pokuse.' : 'AI sa nepodarilo odpovedať. Skús znova.';
     $('sres').innerHTML = `<h2>Výsledok</h2><p class="err">${esc(msg)}</p>`;
@@ -663,12 +694,12 @@ function renderScan(){
   if (!sc.items.length) { $('sres').innerHTML = `<h2>Výsledok</h2><p class="empty">${esc(sc.note || 'Nenašiel som žiadne jedlo.')}</p>`; return; }
   const on = sc.items.filter(i => i.on), tk = on.reduce((a, i) => a + i.kcal, 0);
   $('sres').innerHTML = `<h2>Našiel som ${sc.items.length} ${sc.items.length === 1 ? 'položku' : sc.items.length < 5 ? 'položky' : 'položiek'}</h2>
-  <p class="conf">Istota: ${esc(sc.conf || 'stredná')}${sc.note ? ' · ' + esc(sc.note) : ''}</p>` +
+  <p class="conf">${sc.web ? 'Overené na internete · ' : ''}Istota: ${esc(sc.conf || 'stredná')}${sc.note ? ' · ' + esc(sc.note) : ''}</p>` +
   sc.items.map((i, n) => `<div class="item"><input type="checkbox" data-on="${n}" ${i.on ? 'checked' : ''} aria-label="Zahrnúť ${esc(i.name)}" style="width:22px;min-height:22px;margin-top:10px;flex:none">
-    <div class="n">${esc(i.name)}<small>${r0(i.kcal)} kcal · B ${r0(i.p)} · S ${r0(i.c)} · T ${r0(i.f)}</small></div>
+    <div class="n">${esc(i.name)}<small>${r0(i.kcal)} kcal · B ${r0(i.p)} · S ${r0(i.c)} · T ${r0(i.f)}</small>${i.product ? `<small>${esc(i.product)}${i.per100 ? ' · ' + r0(i.per100) + ' kcal/100 g' : ''}</small>` : ''}${i.su ? `<small><a class="src" href="${esc(i.su)}" target="_blank" rel="noopener">Zdroj: ${esc(i.st || i.su.split('/')[2])}</a></small>` : ''}</div>
     <label style="margin:0"><input type="number" inputmode="decimal" data-g="${n}" value="${r0(i.grams)}" aria-label="Gramy ${esc(i.name)}"> g</label></div>`).join('') +
   `<div class="row" style="margin-top:12px"><div class="big" style="flex:1 1 auto">${r0(tk)} kcal</div><button class="pri" id="sadd">Pridať do: ${MEALS.find(m => m[0] === $('smeal').value)[1]}</button></div>
-  <p class="note">Odhad AI z fotky môže byť ±20 %. Uprav gramy, ak vieš presne.</p>`;
+  <p class="note">${sc.web ? 'Kalórie na 100 g sú z nájdených produktov na webe, gramy odhadla AI z fotky.' : 'Odhad AI z fotky môže byť ±20 %.'} Uprav gramy, ak vieš presne.</p>`;
 }
 $('sres').addEventListener('change', e => {
   const sc = S.scan; if (!sc) return;
@@ -720,9 +751,9 @@ $('ideas').onclick = e => { const b = e.target.closest('[data-idea]'); if (!b) r
   addItem({name: String(d.name).slice(0, 60), grams: +d.grams || 300, kcal: +d.kcal || 0, p: +d.p || 0, c: +d.c || 0, f: +d.f || 0, meal: S.imeal, src: 'ai'}); b.disabled = true; b.textContent = 'Pridané'; };
 
 async function lastDays(n){
-  const out = [];
-  for (let i = n - 1; i >= 0; i--) { const d = addD(today(), -i); out.push([d, await getDay(d)]); }
-  return out;
+  const ds_ = Array.from({length: n}, (_, i) => addD(today(), i - n + 1));
+  const got = await Promise.all(ds_.map(getDay));
+  return ds_.map((d, i) => [d, got[i]]);
 }
 $('gotips').onclick = () => { setTab('napady'); $('tgo').click(); };
 $('tgo').onclick = async () => {
@@ -743,16 +774,51 @@ Daj 4 konkrétne tipy po slovensky, odvodené z týchto dát (pochváľ, čo ide
 };
 
 // ---------- week ----------
+const WD = ['Ne','Po','Ut','St','Št','Pi','So'];
+const METRIC = {
+  k: {name: 'Kalórie', unit: 'kcal', bar: 'var(--hero)', val: x => totals(x).k, goal: g => g.k, over: true},
+  p: {name: 'Bielkoviny', unit: 'g', bar: 'var(--p)', val: x => totals(x).p, goal: g => g.p},
+  w: {name: 'Voda', unit: 'poh.', bar: 'var(--w)', val: x => x.water || 0, goal: () => +S.prof.water || 8}
+};
+// animated bar chart: bars grow from 0, one after another
+function drawChart(el, days, m, compact){
+  const M = METRIC[m], g = calc(S.prof), goal = M.goal(g), n = days.length;
+  const vals = days.map(([d, x]) => [d, M.val(x)]);
+  const max = Math.max(goal * 1.15, ...vals.map(v => v[1])) || 1;
+  const showVal = n <= 7, t = today();
+  el.style.setProperty('--gap', n > 14 ? '3px' : n > 7 ? '5px' : '8px');
+  el.innerHTML = `<div class="plot"><div class="gl" style="bottom:${(goal / max * 85).toFixed(1)}%"><span>cieľ ${r0(goal)}</span></div>` +
+    vals.map(([d, v], i) => `<div class="col${d === t ? ' today' : ''}${v ? '' : ' empty'}" style="--d:${(i * (compact ? 60 : 45))}ms;--bar:${M.bar}" title="${esc(d)}: ${r0(v)} ${M.unit}" data-day="${esc(d)}">${showVal ? `<small>${v ? r0(v) : ''}</small>` : ''}<i class="${M.over && v > goal * 1.05 ? 'over' : ''}" style="--h:${(v / max * 85).toFixed(1)}%"></i></div>`).join('') +
+    `</div><div class="lbls">${vals.map(([d], i) => { const x = parseD(d); const l = n <= 7 ? WD[x.getDay()] : (i % (n > 14 ? 5 : 2) === 0 || d === t) ? x.getDate() + '.' : ''; return `<span class="${d === t ? 'today' : ''}">${l}</span>`; }).join('')}</div>`;
+  const plot = el.firstElementChild;
+  void plot.offsetHeight;
+  requestAnimationFrame(() => requestAnimationFrame(() => plot.classList.add('grow')));
+  return vals;
+}
+async function renderMini(){
+  const days = await lastDays(7);
+  const vals = drawChart($('mini'), days, 'k', true);
+  const logged = vals.filter(v => v[1] > 0);
+  const avg = logged.length ? r0(logged.reduce((a, v) => a + v[1], 0) / logged.length) : 0;
+  $('minisum').innerHTML = logged.length ? `priemer <b>${avg}</b> kcal` : 'zatiaľ bez záznamov';
+}
+$('minicard').onclick = () => setTab('prehlad');
+$('minicard').onkeydown = e => { if (e.key === 'Enter') setTab('prehlad'); };
+S.wn = 7; S.wm = 'k';
+$('wrange').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; S.wn = +b.dataset.n; $('wrange').querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b)); renderWeek(); };
+$('wmetric').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; S.wm = b.dataset.m; $('wmetric').querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b)); renderWeek(); };
+$('week').onclick = e => { const c = e.target.closest('[data-day]'); if (c) { goDate(c.dataset.day); setTab('dnes'); } };
 async function renderWeek(){
-  const g = calc(S.prof), days = await lastDays(7);
+  const g = calc(S.prof), days = await lastDays(S.wn);
+  $('wtitle').textContent = `Posledných ${S.wn} dní`;
+  $('avgtitle').textContent = `Priemer za ${S.wn} dní`;
+  const cv = drawChart($('week'), days, S.wm);
+  const M = METRIC[S.wm], lg = cv.filter(v => v[1] > 0);
+  $('wsum').innerHTML = lg.length ? `priemer <b>${r0(lg.reduce((a, v) => a + v[1], 0) / lg.length)}</b> ${M.unit}` : '';
   const vals = days.map(([d, x]) => [d, totals(x), x]);
-  const max = Math.max(g.k * 1.2, ...vals.map(v => v[1].k));
-  const wd = ['Ne','Po','Ut','St','Št','Pi','So'];
-  $('week').innerHTML = `<div class="goalline" style="bottom:${(g.k / max * 0.75 * 180 + 24).toFixed(1)}px"><span>cieľ ${g.k}</span></div>` +
-    vals.map(([d, t]) => `<div class="wk${d === today() ? ' today' : ''}"><small>${t.k ? r0(t.k) : ''}</small><i class="${t.k > g.k ? 'over' : ''}" style="height:${t.k / max * 75}%"></i><span>${wd[parseD(d).getDay()]}</span></div>`).join('');
   const logged = vals.filter(v => v[1].k > 0), n = logged.length || 1;
   const avg = k => r0(logged.reduce((a, v) => a + v[1][k], 0) / n);
-  const water = r1(vals.reduce((a, v) => a + (v[2].water || 0), 0) / 7);
+  const water = r1(vals.reduce((a, v) => a + (v[2].water || 0), 0) / S.wn);
   const inGoal = logged.filter(v => v[1].k <= g.k * 1.05 && v[1].k >= g.k * 0.8).length;
   $('wstats').innerHTML = [['Kalórie', avg('k') + ' kcal', 'cieľ ' + g.k], ['Bielkoviny', avg('p') + ' g', 'cieľ ' + g.p + ' g'], ['Sacharidy', avg('c') + ' g', 'cieľ ' + g.c + ' g'], ['Tuky', avg('f') + ' g', 'cieľ ' + g.f + ' g'], ['Voda', water + ' poh.', 'za deň'], ['Dni v cieli', inGoal + ' / ' + logged.length, 'zapísaných dní']]
     .map(([a, b, c]) => `<div><small>${a}</small><b style="font-size:22px">${b}</b><small>${c}</small></div>`).join('');
