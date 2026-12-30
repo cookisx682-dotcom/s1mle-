@@ -108,16 +108,25 @@ put(mus,drone(38,8.8),18,.25);put(mus,strings_trem(74,4.2),22.3,.08);put(mus,str
 for i,t in enumerate(np.arange(22.6,26.5,.6/(1+0))):put(mus,heart(),t,.25)
 # 31-36: sad piano notes over laughter
 for t,m in[(33.9,62),(34.6,61),(35.3,57)]:put(mus,piano(m,2.5,.3),t,1,0)
-# 36-47 dark
-put(mus,drone(38,11.5),36,.26);put(mus,drone(39,11),36.3,.1);put(mus,strings_trem(86,10.8),36.2,.05);put(mus,strings_trem(87,10),37,.035)
-for t in np.arange(36.4,46.8,1.4):put(mus,piano(38,3,.4),t)
-for t,m in[(41.8,74),(43.7,73),(45.3,70)]:put(mus,piano(m,3,.22),t)
-# 50-57 dark epic
-put(mus,choir([50,57,62,65,70],7.4,.05,1.5),50,.6);put(mus,choir([38,45,50],7.4,.05,1.5),50,.35)
-put(mus,brass([26,38,45,50],2),50,.7);put(mus,brass([34,46,53,58],1.8),52,.6);put(mus,brass([31,43,50,55],1.8),54,.6);put(mus,brass([33,45,52,57],2.4),55.6,.65)
-for i,dt in enumerate(np.arange(0,7,.25)):
-    if dt%1 in(0,.75) or dt%2==1.5:put(mus,taiko(1 if dt%1==0 else .6,52),50+dt,.65,(i%2-.5)*.4)
-put(mus,drone(26,7.2),50,.6)
+# 36-45 dark
+put(mus,drone(38,9.4),36,.26);put(mus,drone(39,9),36.3,.1);put(mus,strings_trem(86,9),36.2,.05);put(mus,strings_trem(87,8.2),37,.035)
+for t in np.arange(36.4,44.5,1.4):put(mus,piano(38,3,.4),t)
+for t,m in[(41.8,74),(43.7,73)]:put(mus,piano(m,3,.22),t)
+# 45-48.8 alone in the room: sad piano
+put(mus,pad([38,45,50,53],4.2,1.2,1.2,120,900),45,.2)
+for t,m,v in[(45.4,69,.3),(46.2,67,.26),(47.0,65,.28),(47.75,64,.24),(48.3,62,.3),(48.3,50,.25)]:put(mus,piano(m,3,v),t,1,0)
+# 48.8-53.4 training: steady build
+arp([Dm,Bb,F,C],48.8,53.35,100,0,.24,(0,1,2,1))
+put(mus,pad([50,57,62,65],4.7,1.5,.3,200,2400),48.8,.22)
+for i,t in enumerate(np.arange(48.8,53.3,.6)):put(mus,taiko(.35+.5*i/8,64),t,.3+.35*i/8,(i%2-.5)*.3)
+put(mus,strings_trem(74,4.5),48.9,.05)
+# 53.4-54.6 hush, then 54.6-57 the power: bright and warm
+put(mus,pad([65,72,77],1.4,.4,.6,800,5000),53.4,.12)
+Fm=[65,69,72];Bbm=[65,70,74];Cm=[67,72,76]
+put(mus,choir([53,60,65,69,72],2.6,.05,1.2),54.6,.5)
+put(mus,brass([41,48,53,57],1.1),54.6,.5);put(mus,brass([46,50,53,58],.8),55.7,.45);put(mus,brass([48,52,55,60],1.2),56.4,.5)
+arp([Fm,Bbm,Cm],54.65,57,124,0,.22,(0,1,2,1))
+for i,dt in enumerate([0,.5,1,1.25,1.5,1.75,2,2.2]):put(mus,taiko(1 if dt in(0,1,2) else .55,60),54.6+dt,.55,(i%2-.5)*.3)
 # ---------- sfx from cues
 cues=json.load(open('cues.json'))
 for t,n in cues:
@@ -132,11 +141,18 @@ for t,n in cues:
     elif n=='riser':put(fx,riser(2.8),t,.55)
     elif n=='impact':put(fx,boom(1.4,4),t,1);put(fx,filt(nz(1.5),2000,12000)*np.exp(-tm(1.5)/.3),t,.35)
     elif n=='rumble':put(fx,filt(nz(4.2),25,140)*env(int(4.2*SR),.6,1.2),t,1.4)
+    elif n=='slam':put(fx,boom(.8,1.2),t,.7);put(fx,filt(nz(.25),100,1500)*np.exp(-tm(.25)/.05),t,.6)
+    elif n=='lock':
+        for dt in(0,.09):x=filt(nz(.03),2500,9000)*np.exp(-tm(.03)/.004)+.4*np.sin(2*np.pi*2900*tm(.03))*np.exp(-tm(.03)/.008);put(fx,x,t+dt,.7)
+    elif n=='think':put(fx,shimmer(),t,.3)
+    elif n=='charge':put(fx,riser(.7),t,.5)
+    elif n=='magic':put(fx,shimmer(),t-.05,.7);put(fx,boom(.8,2.5),t,.75);put(fx,bell(262,3),t,.25);put(fx,bell(392,2.5),t+.04,.15)
+    elif n=='bounce':put(fx,taiko(.6,95),t,.35)
     elif n=='end':put(fx,boom(1.2,3),t,.9);put(fx,bell(73,4,1),t+.35,.4)
 # whooshes on hard cuts
-for t in[3.5,5,6.5,8,15,18,22.5,28.3,31,33.8,36,41.5,47,53]:put(fx,whoosh(.45,400,4000),t-.25,.18)
+for t in[3.5,5,6.5,8,15,18,22.5,28.3,31,33.8,36,41.5,45,46.6,48.8,50.3,51.8,53.4,55.3]:put(fx,whoosh(.45,400,4000),t-.25,.18)
 # laughter 31 -> fades (muffled) to 46
-L=crowd_laugh(15.5);lt=np.arange(len(L))/SR;g=np.where(lt<5,1,np.maximum(0,1-(lt-5)/10.5)*.45)
+L=crowd_laugh(14);lt=np.arange(len(L))/SR;g=np.where(lt<5,1,np.maximum(0,1-(lt-5)/9)*.45)
 Lm=np.stack([filt(L[:,0],60,1400),filt(L[:,1],60,1400)],1);mixL=np.where((lt<5)[:,None],L,Lm)*g[:,None]
 i=int(31*SR);fx[i:i+len(L)]+=mixL*3.2
 # crickets + wind 26.5-31
@@ -144,10 +160,10 @@ d=4.6;t=tm(d);w=filt(nz(d),100,700)*(.6+.4*np.sin(2*np.pi*.3*t))*env(len(t),.6,.
 for k in range(9):
     tt=26.8+k*.5;c=np.sin(2*np.pi*4300*tm(.25))*(np.sin(2*np.pi*30*tm(.25))>0)*np.sin(np.pi*tm(.25)/.25);put(fx,c,tt,.06,.5)
 # wind under dark section
-d=11;put(fx,filt(nz(d),80,500)*env(int(d*SR),2,2),36,.18)
+d=9.2;put(fx,filt(nz(d),80,500)*env(int(d*SR),2,1.5),36,.18)
 # ducking music at silence and pre-impact
 mus=mus[:N];fx=fx[:N];T=np.arange(N)/SR
-duck=np.ones(N);duck[(T>26.4)&(T<31)]=0;duck[(T>49.55)&(T<50)]=0
+duck=np.ones(N);duck[(T>26.4)&(T<31)]=0;duck[(T>53.45)&(T<54.58)]=.3
 def smooth(x,n=2400):k=np.ones(n)/n;return np.convolve(x,k,'same')
 duck=smooth(duck);mus*=duck[:,None]
 # reverb
