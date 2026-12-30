@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IPPO boxerský kemp</title>
+<meta name="claude:search" content="IPPO je boxerská tréningová appka po slovensky v čierno-červenom štýle. Pri prvom spustení sa spýta 30 otázok a postaví 30-dňový kemp na mieru, ktorý vedie 3D tréner s červenými rukavicami a hlasom hlási kombá. Kamera sleduje tieňový box, počíta údery a AI hodnotí gardu, postoj a techniku. Podobá sa fitness appkám typu boxing workout a shadow boxing coach.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=Archivo+Black&family=Caveat+Brush&display=swap&subset=latin-ext" rel="stylesheet">
+<style>
+:root{--bg:#09090a;--pan:#151518;--pan2:#1d1d21;--line:#2b2b31;--ink:#fff;--mut:#9b9ba4;--red:#ff2b3a;--red2:#c9101f;--grn:#3ee08f;--grnbg:#0f2a1e;--r:22px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{color-scheme:dark;background:#000;color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#app{position:relative;height:100%;max-width:480px;margin:0 auto;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+.scr{flex:1;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;padding:max(14px,env(safe-area-inset-top)) 20px 0}
+h1,h2,h3{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;line-height:1.05;margin:0}
+.logo{font:800 17px/1 Archivo,sans-serif;letter-spacing:.42em;text-align:center;position:relative;padding-left:.42em}
+.logo b{color:var(--red);font-weight:800}
+.logo:after{content:"";position:absolute;left:50%;bottom:-9px;width:46px;height:3px;border-radius:2px;background:var(--red);transform:translateX(-10%)}
+.cta{display:block;width:100%;min-height:60px;border-radius:20px;background:var(--red);color:#fff;font:400 19px/1 "Archivo Black",sans-serif;letter-spacing:.06em;box-shadow:0 10px 30px -10px #ff2b3a99;transition:transform .12s,opacity .2s}
+.cta:active{transform:scale(.98)}
+.cta:disabled{opacity:.35;box-shadow:none}
+.ghost{min-height:48px;padding:0 18px;border-radius:999px;border:1.5px solid #ffffff33;background:#ffffff0d;font-weight:600}
+.foot{padding:14px 20px max(18px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.hero{position:relative;flex:none;margin:0 -20px;height:min(52vh,440px);background:radial-gradient(70% 60% at 50% 38%,#5a0710 0%,#1c0306 55%,var(--bg) 100%);overflow:hidden}
+.hero:after{content:"";position:absolute;inset:auto 0 0;height:38%;background:linear-gradient(transparent,var(--bg))}
+.hero canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+.brush{position:absolute;right:14px;top:22%;z-index:2;font:400 clamp(34px,10vw,50px)/.92 "Caveat Brush",cursive;color:var(--red);transform:rotate(-8deg);text-align:right;text-shadow:0 4px 18px #000a;pointer-events:none}
+.brush:after{content:"";display:block;margin:8px 0 0 auto;width:72%;height:5px;border-radius:4px;background:var(--red);transform:rotate(-3deg)}
+.big{font-size:clamp(40px,12vw,54px);margin-top:-70px;position:relative;z-index:3}
+.big span{display:block;color:var(--red)}
+.mut{color:var(--mut)}
+.sm{font-size:14px}
+.card{background:var(--pan);border:1.5px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--pan);border:1.5px solid var(--line);border-radius:20px;padding:16px 18px;min-height:64px;font-size:17px;font-weight:600;transition:border-color .15s,background .15s}
+.opt .dot{flex:none;width:26px;height:26px;border-radius:50%;border:2.5px solid #55555e;display:grid;place-items:center}
+.opt.sq .dot{border-radius:8px}
+.opt.on{border-color:var(--red);background:#1e0b0e}
+.opt.on .dot{border-color:var(--red)}
+.opt.on .dot:after{content:"";width:12px;height:12px;border-radius:50%;background:var(--red)}
+.opt.sq.on .dot:after{border-radius:3px}
+.opt small{display:block;font-weight:400;color:var(--mut);font-size:14px}
+.opts{display:grid;gap:10px;margin-top:22px}
+.qtop{display:flex;align-items:center;gap:14px;min-height:44px}
+.back{width:44px;height:44px;border-radius:50%;background:#ffffff10;display:grid;place-items:center;flex:none}
+.bar{flex:1;height:6px;border-radius:6px;background:#ffffff14;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);border-radius:6px;transition:width .3s}
+.qn{font-weight:800;font-size:14px;color:var(--mut);flex:none}
+.qh{font-size:clamp(28px,8vw,36px);margin-top:26px}
+.qs{color:var(--mut);margin:10px 0 0}
+.num{display:flex;align-items:center;justify-content:center;gap:18px;margin:42px 0 18px}
+.num output{font:400 clamp(64px,20vw,88px)/1 "Archivo Black",sans-serif;min-width:3ch;text-align:center}
+.num output small{font:600 20px Archivo,sans-serif;color:var(--mut);margin-left:6px}
+.pm{width:56px;height:56px;border-radius:50%;background:var(--pan2);border:1.5px solid var(--line);font-size:28px;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--red);height:44px}
+.txt{width:100%;margin-top:30px;background:var(--pan);border:1.5px solid var(--line);border-radius:18px;padding:18px;font:600 22px Archivo,sans-serif;color:#fff}
+.txt:focus{border-color:var(--red);outline:0}
+.badge{display:inline-block;font:800 13px/1 Archivo;letter-spacing:.06em;padding:7px 10px;border-radius:8px;background:var(--grnbg);color:var(--grn)}
+.tag{position:absolute;top:-14px;left:22px;background:var(--red);color:#fff;font:800 14px/1 Archivo;letter-spacing:.08em;padding:8px 12px;border-radius:9px}
+.plan{position:relative;display:flex;align-items:center;gap:14px;background:var(--pan);border:1.5px solid var(--line);border-radius:24px;padding:18px}
+.plan.hi{border:2.5px solid var(--red);background:#160709;margin-top:14px}
+.plan h3{font:800 20px/1.1 Archivo}
+.plan .v{margin-left:auto;text-align:right;font:400 26px/1 "Archivo Black";white-space:nowrap}
+.plan .v small{display:block;font:500 14px Archivo;color:var(--mut);margin-top:6px}
+.note{display:flex;gap:10px;align-items:center;justify-content:center;color:var(--mut);font-size:15px;text-align:center;margin:16px 0 4px}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:#0d0d0f;padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:600;color:var(--mut)}
+.tabs button.on{color:#fff}
+.tabs button.on svg{stroke:var(--red)}
+svg{flex:none}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.streak{display:flex;align-items:center;gap:6px;font-weight:800;background:#ffffff0f;border-radius:999px;padding:8px 14px}
+.streak svg{stroke:var(--red);fill:#ff2b3a33}
+.mini{height:min(38vh,320px)}
+.dayh{font-size:clamp(34px,10vw,46px);margin-top:-64px;position:relative;z-index:3}
+.dayh span{display:block;color:var(--red)}
+.blk{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.blk:last-child{border:0}
+.blk .tr{height:10px;border-radius:6px;background:#ffffff12;overflow:hidden}
+.blk .tr i{display:block;height:100%;background:var(--red);border-radius:6px}
+.blk b{font-weight:800}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.st{background:var(--pan);border:1.5px solid var(--line);border-radius:18px;padding:14px}
+.st b{display:block;font:400 28px/1.1 "Archivo Black"}
+.st span{font-size:13px;color:var(--mut)}
+.grid30{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.dy{aspect-ratio:1;border-radius:14px;background:var(--pan);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 17px/1 Archivo;gap:3px}
+.dy small{font:500 10px Archivo;color:var(--mut)}
+.dy.done{background:var(--red);border-color:var(--red)}
+.dy.done small{color:#ffd5d8}
+.dy.today{border:2.5px solid #fff}
+.dy.rest{background:transparent;color:#5c5c66}
+.dy.miss{color:#6b6b74;text-decoration:line-through}
+.dy.sel{outline:3px solid var(--red);outline-offset:2px}
+.wk{display:flex;gap:12px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
+.wk b{font:400 18px "Archivo Black";color:var(--red);flex:none;width:30px}
+.sec{font:400 22px/1.1 "Archivo Black";margin:28px 0 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 18px;border-radius:999px;background:var(--pan);border:1.5px solid var(--line);font-weight:700}
+.chip.on{border-color:var(--red);background:#1e0b0e}
+.ov{position:absolute;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}
+.pl{flex:1;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 20px max(16px,env(safe-area-inset-bottom));overflow:hidden}
+.pstage{position:relative;flex:1 1 40%;margin:0 -20px;min-height:180px;background:radial-gradient(60% 60% at 50% 45%,#4a0610,#14030500 70%)}
+.pstage canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+.combo{position:absolute;left:0;right:0;bottom:16px;text-align:center;z-index:2}
+.combo b{display:block;font:400 clamp(44px,14vw,64px)/1 "Archivo Black";text-shadow:0 6px 24px #000}
+.combo span{font-weight:700;color:#ffd0d4}
+.combo.pop b{animation:pop .3s}
+@keyframes pop{from{transform:scale(1.25);color:var(--red)}}
+.time{font:400 clamp(70px,22vw,104px)/1 "Archivo Black";text-align:center;font-variant-numeric:tabular-nums;margin-top:6px}
+.pt{text-align:center;font:800 20px/1.2 Archivo}
+.pc{text-align:center;color:var(--mut);font-size:15px;min-height:44px;margin:4px 0 8px}
+.segs{display:flex;gap:3px;margin:6px 0 12px}
+.segs i{flex:1;height:5px;border-radius:3px;background:#ffffff1a}
+.segs i.d{background:var(--red)}
+.segs i.c{background:#fff}
+.ctl{display:flex;gap:12px;align-items:center;justify-content:center}
+.rb{width:64px;height:64px;border-radius:50%;background:var(--pan2);border:1.5px solid var(--line);display:grid;place-items:center}
+.rb.main{width:84px;height:84px;background:var(--red);border:0}
+.rest{background:radial-gradient(60% 60% at 50% 45%,#0f2a1e,#05100b00 70%)}
+.camv{position:relative;margin:0 -20px;aspect-ratio:3/4;max-height:62vh;background:#000;overflow:hidden}
+.camv video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.hud{position:absolute;inset:0;pointer-events:none;padding:14px}
+.hud .tl{position:absolute;left:14px;top:14px;font:400 34px/1 "Archivo Black";text-shadow:0 2px 10px #000}
+.hud .tr2{position:absolute;right:14px;top:14px;text-align:center}
+.ring{width:74px;height:74px}
+.hud .cnt{position:absolute;left:14px;bottom:86px;font:400 44px/1 "Archivo Black";text-shadow:0 2px 10px #000}
+.hud .cnt small{display:block;font:700 13px Archivo;color:#ffd0d4}
+.tip{position:absolute;left:12px;right:12px;bottom:12px;background:#000000b8;border:1.5px solid var(--red);border-radius:16px;padding:12px 14px;font-weight:700;font-size:17px;transition:opacity .3s}
+.live{position:absolute;right:14px;bottom:96px;display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px;background:#000a;border-radius:999px;padding:6px 10px}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--red);animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.2}}
+.pulse{position:absolute;top:30%;bottom:30%;width:6px;border-radius:4px;background:var(--red);opacity:0;transition:opacity .25s}
+.pulse.l{left:6px}.pulse.r{right:6px}
+.pulse.on{opacity:1;transition:none}
+.hb{display:grid;grid-template-columns:90px 1fr 34px;gap:10px;align-items:center;margin:8px 0}
+.hb .tr{height:12px;border-radius:6px;background:#ffffff12;overflow:hidden}
+.hb .tr i{display:block;height:100%;background:var(--red);border-radius:6px}
+.score{font:400 72px/1 "Archivo Black"}
+.score small{font-size:26px;color:var(--mut)}
+.dlg{position:absolute;inset:0;z-index:40;background:#000c;display:grid;place-items:end center;padding:16px}
+.dlg .card{width:100%;max-width:440px;padding:22px}
+.toast{position:absolute;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);z-index:50;background:#fff;color:#000;font-weight:700;border-radius:999px;padding:10px 18px;max-width:90%;text-align:center}
+ul.cl{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:14px}
+ul.cl li{display:flex;gap:12px;align-items:center;font-weight:600;opacity:.3;transition:opacity .3s}
+ul.cl li.on{opacity:1}
+ul.cl li svg{stroke:var(--red)}
+.pct{font:400 96px/1 "Archivo Black";margin-top:auto}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="scr" style="justify-content:center;align-items:center"><div class="logo">IP<b>PO</b></div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const use=n=>{try{return window.claude?.use?.(n)??Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- ikony ---------- */
+const I={
+back:'<svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>',
+home:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"/></svg>',
+cal:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 10h18M8 2v4M16 2v4"/></svg>',
+cam:'<svg class="ic" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>',
+user:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
+flame:'<svg class="ic" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"/></svg>',
+shield:'<svg class="ic" viewBox="0 0 24 24" style="stroke:var(--grn);width:20px;height:20px"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg>',
+check:'<svg class="ic" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',
+x:'<svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+play:'<svg class="ic" viewBox="0 0 24 24" style="width:34px;height:34px;fill:#fff;stroke:none"><path d="M8 5l11 7-11 7z"/></svg>',
+pause:'<svg class="ic" viewBox="0 0 24 24" style="width:34px;height:34px;fill:#fff;stroke:none"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+skip:'<svg class="ic" viewBox="0 0 24 24"><path d="M5 5l9 7-9 7zM18 5v14"/></svg>',
+prev:'<svg class="ic" viewBox="0 0 24 24"><path d="M19 5l-9 7 9 7zM6 5v14"/></svg>',
+vol:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>',
+mute:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/></svg>',
+lock:'<svg class="ic" viewBox="0 0 24 24" style="width:18px;height:18px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+};
+
+/* ---------- 30 otázok ---------- */
+const DNI=['Pondelok','Utorok','Streda','Štvrtok','Piatok','Sobota','Nedeľa'];
+const Q=[
+{id:'meno',type:'text',t:'Ako sa voláš?',s:'Tvoj tréner ťa bude volať menom.',ph:'Tvoje meno'},
+{id:'ciel',type:'one',t:'Čo je tvoj hlavný cieľ?',o:['Schudnúť a vyrysovať sa','Naučiť sa boxovať','Nabrať kondíciu','Vybiť stres','Pripraviť sa na zápas']},
+{id:'pohl',type:'one',t:'Si…',o:['Muž','Žena','Nechcem uviesť']},
+{id:'vek',type:'num',t:'Koľko máš rokov?',min:12,max:75,def:22,u:'rokov'},
+{id:'vyska',type:'num',t:'Aký si vysoký?',min:130,max:220,def:178,u:'cm'},
+{id:'vaha',type:'num',t:'Koľko vážiš?',s:'Podľa váhy rátame spálené kalórie.',min:35,max:180,def:75,u:'kg'},
+{id:'cvaha',type:'num',t:'Akú váhu chceš mať?',min:35,max:180,def:72,u:'kg',from:'vaha'},
+{id:'skus',type:'one',t:'Boxoval si už niekedy?',o:['Nikdy','Pár tréningov','Menej ako rok','1 až 3 roky','Viac ako 3 roky']},
+{id:'kond',type:'one',t:'Aká je tvoja kondícia?',o:['Slabá, rýchlo sa zadýcham','Priemerná','Dobrá','Výborná']},
+{id:'kliky',type:'one',t:'Koľko klikov dáš naraz?',o:['0 až 5','6 až 15','16 až 30','Viac ako 30']},
+{id:'ruka',type:'one',t:'Si pravák alebo ľavák?',s:'Podľa toho nastavíme postoj.',o:['Pravák (ľavá noha vpredu)','Ľavák (pravá noha vpredu)','Neviem']},
+{id:'frek',type:'one',t:'Koľkokrát týždenne chceš trénovať?',o:['2× týždenne','3× týždenne','4× týždenne','5× týždenne','6× týždenne']},
+{id:'dni',type:'multi',t:'Ktoré dni ti vyhovujú?',s:'Vyber, kedy máš čas. Ostatné dni budú voľno.',o:DNI},
+{id:'cas',type:'one',t:'Koľko času máš na jeden tréning?',o:['10 minút','20 minút','30 minút','45 minút']},
+{id:'kedy',type:'one',t:'Kedy najradšej trénuješ?',o:['Ráno','Cez obed','Poobede','Večer']},
+{id:'kde',type:'one',t:'Kde budeš trénovať?',o:['Doma','V posilňovni','Vonku']},
+{id:'vyb',type:'multi',t:'Aké vybavenie máš?',o:['Nič, len seba','Boxerské rukavice','Boxovacie vrece','Švihadlo','Činky'],ex:0},
+{id:'miesto',type:'one',t:'Koľko máš miesta?',o:['Málo, malá izba','Akurát','Veľa']},
+{id:'zran',type:'multi',t:'Bolí ťa niečo alebo máš zranenie?',s:'Cviky, ktoré by ti mohli ublížiť, vynecháme.',o:['Nie, som v pohode','Ramená','Zápästia','Kolená','Chrbát'],ex:0},
+{id:'fokus',type:'one',t:'Na čo sa chceš najviac zamerať?',o:['Technika úderov','Rýchlosť','Sila úderov','Obrana a úhyby','Pohyb nôh']},
+{id:'laka',type:'one',t:'Čo ťa na boxe najviac láka?',o:['Disciplína','Sebaobrana','Postava','Sebavedomie','Šport ako taký']},
+{id:'intenz',type:'one',t:'Ako tvrdo chceš trénovať?',o:['Pohodovo','Stredne','Naplno','Peklo']},
+{id:'spanok',type:'one',t:'Koľko spíš?',o:['Menej ako 6 hodín','6 až 7 hodín','7 až 8 hodín','Viac ako 8 hodín']},
+{id:'voda',type:'one',t:'Koľko vody denne vypiješ?',o:['Menej ako 1 liter','1 až 2 litre','2 až 3 litre','Viac ako 3 litre']},
+{id:'strava',type:'one',t:'Ako sa stravuješ?',o:['Dosť nezdravo','Tak napol','Celkom zdravo','Sledujem makrá']},
+{id:'prek',type:'one',t:'Čo ťa doteraz pri cvičení zastavilo?',o:['Málo času','Chýbala motivácia','Nevedel som ako na to','Nudilo ma to','Nič, idem naplno']},
+{id:'styl',type:'one',t:'Aký má byť tvoj tréner?',o:['Prísny, nech ma ženie','Kamarátsky','Pokojný']},
+{id:'hlas',type:'one',t:'Má ti tréner hlásiť kombá nahlas?',s:'Napríklad „jeden, dva, tri“ počas kola.',o:['Áno','Nie, stačí na obrazovke']},
+{id:'kamera',type:'one',t:'Chceš kontrolu techniky cez kameru?',s:'AI pozrie tvoju gardu, postoj a údery a ohodnotí ich.',o:['Áno, po každom tréningu','Občas','Nie']},
+{id:'odhod',type:'num',t:'Ako veľmi si odhodlaný vydržať 30 dní?',s:'1 = uvidím, 10 = nič ma nezastaví.',min:1,max:10,def:8,u:'/10'}
+];
+
+/* ---------- stav ---------- */
+const KEY='ippo-v1';
+let S={v:1,ts:0,step:'welcome',qi:0,a:{},start:null,done:{},adapt:0,stats:{s:0,min:0,p:0},cam:[],voice:true};
+let tab='dnes',sel=null;
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.v===1)S=Object.assign(S,r)}catch(e){}
+let db=null,uid=null,dbOk=false,dbT=null;
+function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(dbOk){clearTimeout(dbT);dbT=setTimeout(pushDb,800)}}
+function pushDb(){if(!db||!uid)return;db.doc('data/users/'+uid+'/state').set(JSON.parse(JSON.stringify(S))).catch(()=>{})}
+(async()=>{try{const [d,u]=await Promise.all([use('db'),use('user')]);if(!d||!u)return;uid=await u.id();if(!uid)return;db=d;
+const snap=await db.doc('data/users/'+uid+'/state').get();
+if(snap.exists){const r=JSON.parse(JSON.stringify(snap.data()));if(r&&r.v===1&&(r.ts||0)>(S.ts||0)&&!W){S=Object.assign(S,r);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}}
+dbOk=true;if(S.ts&&(!snap.exists||(snap.data().ts||0)<S.ts))pushDb()}catch(e){}})();
+let tts=null;use('tts').then(t=>{tts=t});
+let sample=null,sampleImg=false;use('sample').then(async s=>{sample=s;try{sampleImg=!!(s&&(await s.limits()).images)}catch(e){sampleImg=!!s}});
+
+/* ---------- dátumy ---------- */
+const lk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pk=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const dayNum=()=>S.start?Math.round((today()-pk(S.start))/864e5)+1:1;
+const dateOf=n=>{const d=pk(S.start||lk(today()));d.setDate(d.getDate()+n-1);return d};
+
+/* ---------- profil a plán ---------- */
+const ai=(id,def=0)=>{const q=Q.find(x=>x.id===id),v=S.a[id];if(v==null)return def;return q.type==='one'?q.o.indexOf(v):v};
+function prof(){
+const kg=+S.a.vaha||75,lvl=Math.min(3,Math.round(ai('skus')*0.5+ai('kond')*0.5));
+const freq=ai('frek',1)+2,mins=[10,20,30,45][ai('cas',1)],intens=ai('intenz',1)+Math.min(1,ai('kond')*0.4);
+const zr=S.a.zran||[];
+let days=(S.a.dni||[]).map(d=>(DNI.indexOf(d)+1)%7);
+if(!days.length)days={2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,4,5],6:[1,2,3,4,5,6]}[freq];
+return{name:(S.a.meno||'').trim()||'Šampión',kg,lvl,freq,mins,intens,days,knees:zr.includes('Kolená'),wrists:zr.includes('Zápästia'),shoulders:zr.includes('Ramená'),back:zr.includes('Chrbát'),
+rope:(S.a.vyb||[]).includes('Švihadlo'),bag:(S.a.vyb||[]).includes('Boxovacie vrece'),fokus:ai('fokus'),styl:ai('styl',1),south:ai('ruka')===1};
+}
+const LVL=['Začiatočník','Mierne pokročilý','Pokročilý','Skúsený'];
+const FOK=['Technika','Rýchlosť','Sila','Obrana','Pohyb nôh'];
+const PH=[['Základy','Postoj, garda, jab a krížny. Naučíš sa stáť a dýchať ako boxer.'],['Kombinácie','Pridáme háky a spojíme údery do kombinácií.'],['Rýchlosť a pohyb','Rýchle série, úhyby a práca nôh.'],['Sila a vytrvalosť','Dlhšie kolá, zvrchy a tvrdé dokončenia.']];
+const isTrain=n=>n===1||n===30||prof().days.includes(dateOf(n).getDay());
+const COMBOS=[
+['1','1-1','2','1-2','1-1-2','1-2-blok','úhyb-2'],
+['1-2-3','3','2-3','1-2-1','1-6','3-2','1-2-3-blok'],
+['1-2-1-2','1-1-2-3','3-2-3','1-2-úhyb-2','5-2','krok-1-2','1-2-3-2'],
+['1-2-3-2','1-2-5-2','3-3-2','1-6-3-2','úhyb-2-3-2','1-2-3-4','5-6-3-2']];
+const FOKC=[[],['1-2-1-2','1-1-1-2','2-1-2'],['2','1-2','3-2','6-3'],['blok-2','úhyb-úhyb-2','1-úhyb-2-3','blok-3-2'],['krok-1','krok-1-2','1-2-krok','krok-3-2']];
+const DRILL=[
+[['Postoj a garda','Brada dole, ruky pri lícach, lakte pri tele. Jemne pérkuj.'],['Jab z miesta','Vystrel ľavú, dlaň dole, hneď späť do gardy.'],['Krížny s rotáciou','Otoč zadnú pätu a bok, úder ide z nohy.']],
+[['Ľavý hák','Lakeť do výšky ramena, otoč predné chodidlo.'],['Pravý hák','Krátky oblúk, zadná noha sa otáča.'],['Jab, krížny, hák','Plynulo, každý úder sa vráti do gardy.']],
+[['Úhyby','Pokrč kolená, hlava ide mimo stredovú čiaru.'],['Krok a úder','Malý krok vpred s jabom, nohy nikdy nepreložíš.'],['Rýchle dvojky','1-2 čo najrýchlejšie, ale technicky.']],
+[['Zvrchy','Krátko pokrč kolená a vystrel sa do úderu.'],['Dlhé série','4 až 5 úderov, dýchaj pri každom.'],['Sila zo zeme','Každý úder s plnou rotáciou bokov.']]];
+function warm(p){const a=[[p.knees?'Kroky do strán':'Poskoky','Rozhýb celé telo, dýchaj nosom.'],['Krúženie ramien','Veľké kruhy dopredu aj dozadu.'],[p.rope?'Švihadlo':(p.knees?'Pochod na mieste':'Beh na mieste'),'Ľahko na špičkách.'],['Tieňový box zľahka','Uvoľnené údery, hľadaj rytmus.']];if(p.shoulders)a[1]=['Kyvadlo rúk','Jemne, bez bolesti.'];return a}
+function burn(p,wk){const a=[['Rýchle údery','Striedaj 1-2 naplno, ruky stále hore.','12'],[p.knees?'Mostík':'Drepy','Pomaly dole, rýchlo hore.'],[p.wrists?'Plank':'Kliky',p.wrists?'Rovné telo, stiahni brucho.':'Lakte k telu ako pri údere.'],['Rýchle údery','Posledné sily, nespomaľ!','12'],[p.back?'Mŕtvy chrobák':'Brušáky','Brucho drží úder, nie len ruky.']];if(wk>=3)a.push([p.knees?'Výpony':'Výskoky z drepu','Výbušne.']);return a}
+function session(n){
+const p=prof(),wk=Math.min(4,Math.ceil(n/7)),T=p.mins*60,I=clamp(p.intens+S.adapt*0.5,0,4.5);
+if(!isTrain(n)){const st=[['Krčná chrbtica','Pomalé kruhy hlavou.'],['Ramená a hrudník','Ruky za chrbát, otvor hrudník.'],['Boky','Výpad a tlač bok dopredu.'],['Zadné stehná','Predklon s rovným chrbtom.'],['Dýchanie','4 s nádych, 6 s výdych.']];
+return{rest:true,t:'Regenerácia',ph:'Voľný deň',blocks:[{n:'Strečing',steps:st.map(x=>({k:'w',t:x[0],c:x[1],sec:60}))}]}}
+const rest=Math.round(clamp(40-I*6,15,45)),blocks=[];
+const wu=warm(p),wus=Math.round(clamp(T*0.16/wu.length,30,60));
+blocks.push({n:'Rozcvička',steps:wu.map(x=>({k:'w',t:x[0],c:x[1],sec:wus,demo:x[0].includes('Tieň')?'1-2':''}))});
+const dr=DRILL[wk-1],dl=Math.round(clamp(60+I*10,60,120)),tn=Math.max(1,Math.round(T*0.24/(dl+15))),ts=[];
+for(let i=0;i<tn;i++){const d=dr[i%dr.length];ts.push({k:'w',t:d[0],c:d[1],sec:dl,demo:['1','1','2','3','4','1-2-3','úhyb','krok-1','1-2','5','1-2-3-2','2'][((wk-1)*3+i%3)%12]});if(i<tn-1)ts.push({k:'r',t:'Pauza',c:'Krátko vydýchaj.',sec:15})}
+blocks.push({n:'Technika',steps:ts});
+const pool=[...COMBOS.slice(0,wk).flat().filter((c,i,a)=>a.indexOf(c)===i).slice(-10),...FOKC[p.fokus]],rl=Math.round(clamp(60+I*20+p.lvl*15,60,180));
+const rn=n===30?4:Math.max(1,Math.round(T*0.4/(rl+rest))),cs=[];
+for(let i=0;i<rn;i++){cs.push({k:'w',t:n===30?'Finálové kolo '+(i+1):'Kolo '+(i+1)+' z '+rn,c:'Hlásim kombá, ty bij. Medzi kombami pérkuj a drž gardu.',sec:rl,combo:true,pool,gap:clamp(4.2-I*0.4-p.lvl*0.2,2.2,4.5)});cs.push({k:'r',t:'Pauza',c:'Ruky dole, dýchaj zhlboka.',sec:rest})}
+blocks.push({n:'Kombá',steps:cs});
+const bu=burn(p,wk),bs=Math.round(clamp(25+I*5,25,45)),bb=[];
+bu.forEach((x,i)=>{bb.push({k:'w',t:x[0],c:x[1],sec:bs,demo:x[2]||''});if(i<bu.length-1)bb.push({k:'r',t:'Pauza',c:'Ešte jeden!',sec:Math.round(clamp(18-I*2,8,18))})});
+blocks.push({n:'Burnout',steps:bb});
+return{t:n===30?'Finále kempu':PH[wk-1][0],ph:'Týždeň '+wk,blocks,wk};
+}
+const secOf=s=>s.blocks.reduce((a,b)=>a+b.steps.reduce((x,y)=>x+y.sec,0),0);
+const kcal=(s)=>Math.round((s.rest?3:7.8+clamp(prof().intens,0,4)*0.5)*prof().kg*secOf(s)/3600);
+function streak(){let c=0,n=Math.min(dayNum(),30);for(;n>=1;n--){if(!isTrain(n))continue;if(S.done[n])c++;else if(n!==dayNum())break}return c}
+
+/* ---------- 3D tréner ---------- */
+const Coach={ok:false,init(){
+if(this.ok||!window.THREE)return this.ok;try{
+const T=THREE,r=new T.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=0.9;
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,1,0.1,50);
+sc.add(new T.HemisphereLight(0x8a8a99,0x200306,0.4));
+const key=new T.DirectionalLight(0xffffff,1.2);key.position.set(1.8,3,3.2);sc.add(key);
+const fill=new T.DirectionalLight(0xffd9d9,0.35);fill.position.set(-3,1.5,2);sc.add(fill);
+const rim1=new T.PointLight(0xff1a2a,5,8);rim1.position.set(-1.6,2.2,-1.6);sc.add(rim1);
+const rim2=new T.PointLight(0xff1a2a,3.5,8);rim2.position.set(1.8,1.4,-1.4);sc.add(rim2);
+const skin=new T.MeshStandardMaterial({color:0x9fa0a8,roughness:0.5,metalness:0.1});
+const glove=new T.MeshStandardMaterial({color:0xd3101f,roughness:0.28,metalness:0.05});
+const cuff=new T.MeshStandardMaterial({color:0x160304,roughness:0.6});
+const shorts=new T.MeshStandardMaterial({color:0x6a0a12,roughness:0.55});
+const band=new T.MeshStandardMaterial({color:0x1a0204,roughness:0.5});
+const SPH=new T.SphereGeometry(1,32,24),CYL=new T.CylinderGeometry(1,1,1,24,1,true);
+const ball=(m,sx,sy,sz,x,y,z,par)=>{const o=new T.Mesh(SPH,m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);par.add(o);return o};
+const body=new T.Group();sc.add(body);
+const torso=new T.Group();torso.position.set(0,0.98,0);body.add(torso);
+ball(skin,0.19,0.17,0.12,0,0.37,0.0,torso);ball(skin,0.12,0.075,0.06,0.075,0.37,0.075,torso);ball(skin,0.12,0.075,0.06,-0.075,0.37,0.075,torso);
+ball(skin,0.145,0.2,0.105,0,0.16,0.0,torso);
+for(let i=0;i<3;i++)for(const s of[-1,1])ball(skin,0.036,0.03,0.02,s*0.038,0.25-i*0.065,0.1,torso);
+ball(skin,0.075,0.075,0.075,0.2,0.47,0,torso);ball(skin,0.075,0.075,0.075,-0.2,0.47,0,torso);
+ball(skin,0.13,0.06,0.08,0.11,0.5,-0.01,torso);ball(skin,0.13,0.06,0.08,-0.11,0.5,-0.01,torso);
+const neck=new T.Mesh(CYL,skin);neck.scale.set(0.055,0.12,0.055);neck.position.set(0,0.58,0);torso.add(neck);
+const head=new T.Group();head.position.set(0,0.69,0.01);torso.add(head);
+ball(skin,0.1,0.125,0.115,0,0,0,head);ball(skin,0.075,0.05,0.07,0,-0.08,0.03,head);ball(skin,0.02,0.03,0.02,0,-0.005,0.11,head);
+const pel=new T.Group();pel.position.set(0,0.93,0);body.add(pel);
+ball(shorts,0.18,0.13,0.13,0,-0.03,0,pel);
+const wb=new T.Mesh(new T.CylinderGeometry(0.17,0.175,0.05,24),band);wb.position.set(0,0.06,0);pel.add(wb);
+const lim=[];const limb=(m,r1,r2)=>{const c=new T.Mesh(new T.CylinderGeometry(r2,r1,1,20),m);const j=new T.Mesh(SPH,m);j.scale.setScalar(r2);sc.add(c);sc.add(j);return{c,j}};
+const mk=()=>({u:limb(skin,0.052,0.044),f:limb(skin,0.043,0.036),g:new T.Group()});
+const L=mk(),R=mk();
+for(const A of[L,R]){sc.add(A.g);const g=new T.Mesh(SPH,glove);g.scale.set(0.088,0.088,0.105);g.position.z=0.03;A.g.add(g);const th=new T.Mesh(SPH,glove);th.scale.set(0.035,0.05,0.045);th.position.set(0,0.06,0.02);A.g.add(th);const cf=new T.Mesh(new T.CylinderGeometry(0.06,0.055,0.09,20),cuff);cf.rotation.x=Math.PI/2;cf.position.z=-0.06;A.g.add(cf)}
+const LL=[limb(shorts,0.085,0.075),limb(skin,0.07,0.055),limb(skin,0.055,0.045)],RL=[limb(shorts,0.085,0.075),limb(skin,0.07,0.055),limb(skin,0.055,0.045)];
+const feet=[ball(skin,0.05,0.04,0.11,0,0,0,sc),ball(skin,0.05,0.04,0.11,0,0,0,sc)];
+const v=(x,y,z)=>new T.Vector3(x,y,z),UP=v(0,1,0);
+const seg=(s,a,b)=>{const d=b.clone().sub(a),l=d.length();s.c.position.copy(a).addScaledVector(d,0.5);s.c.scale.set(1,l,1);s.c.quaternion.setFromUnitVectors(UP,d.normalize());s.j.position.copy(a)};
+const ik=(S0,Tg,P,a,b)=>{const d=Tg.clone().sub(S0);let D=d.length();D=clamp(D,0.05,a+b-0.002);const n=d.normalize(),x=(a*a-b*b+D*D)/(2*D),h=Math.sqrt(Math.max(0,a*a-x*x));const m=P.clone().sub(S0);m.addScaledVector(n,-m.dot(n));if(m.lengthSq()<1e-6)m.set(0,-1,0);m.normalize();return{E:S0.clone().addScaledVector(n,x).addScaledVector(m,h),W:S0.clone().addScaledVector(n,D)}};
+Object.assign(this,{T,r,sc,cam,body,torso,head,pel,L,R,LL,RL,feet,v,seg,ik});
+this.cur=this.pose('g');this.tgt=this.pose('g');this.q=[];this.mode='full';this.ok=true;this.t0=performance.now();
+}catch(e){this.ok=false}return this.ok},
+P:{g:{l:[0.085,0.55,0.25],r:[-0.1,0.53,0.2],lp:[0.12,-0.5,0.05],rp:[-0.12,-0.5,0.05],ty:0,rz:0,dip:0},
+'1':{l:[0.07,0.52,0.66],r:[-0.1,0.54,0.2],lp:[0.5,-0.3,0.2],rp:[-0.12,-0.5,0.05],ty:-0.28,rz:0,dip:0},
+'2':{l:[0.12,0.53,0.22],r:[0.0,0.52,0.66],lp:[0.12,-0.5,0.05],rp:[-0.5,-0.3,0.2],ty:0.42,rz:0,dip:0},
+'3':{l:[-0.1,0.53,0.33],r:[-0.1,0.55,0.2],lp:[0.7,0.45,0.1],rp:[-0.12,-0.5,0.05],ty:0.38,rz:0,dip:0.01},
+'4':{l:[0.1,0.55,0.22],r:[0.1,0.53,0.33],lp:[0.12,-0.5,0.05],rp:[-0.7,0.45,0.1],ty:-0.5,rz:0,dip:0.01},
+'5':{l:[0.05,0.5,0.34],r:[-0.1,0.55,0.2],lp:[0.35,-0.6,0.35],rp:[-0.12,-0.5,0.05],ty:0.15,rz:0,dip:-0.03},
+'6':{l:[0.1,0.55,0.22],r:[-0.04,0.5,0.34],lp:[0.12,-0.5,0.05],rp:[-0.35,-0.6,0.35],ty:0.4,rz:0,dip:-0.03},
+'úhyb':{l:[0.09,0.56,0.22],r:[-0.08,0.56,0.2],lp:[0.12,-0.5,0.05],rp:[-0.12,-0.5,0.05],ty:0.1,rz:0.28,dip:0.08},
+'blok':{l:[0.07,0.64,0.17],r:[-0.07,0.64,0.17],lp:[0.2,-0.5,0.05],rp:[-0.2,-0.5,0.05],ty:0,rz:0,dip:0.03},
+'krok':{l:[0.085,0.55,0.25],r:[-0.1,0.53,0.2],lp:[0.12,-0.5,0.05],rp:[-0.12,-0.5,0.05],ty:0,rz:0,dip:0,step:0.12}},
+pose(k){const p=this.P[k]||this.P.g;return{l:this.v(...p.l),r:this.v(...p.r),lp:this.v(...p.lp),rp:this.v(...p.rp),ty:p.ty,rz:p.rz,dip:p.dip,step:p.step||0}},
+play(codes){const now=performance.now();let t=Math.max(now,this.q.length?this.q[this.q.length-1].e:now);for(const c of codes){const d=c==='krok'?380:c==='úhyb'?420:c==='blok'?380:300;this.q.push({k:c,s:t,e:t+d});t+=d+40}},
+mount(el,mode){if(!this.init()){return false}this.mode=mode||'full';this.el=el;el.appendChild(this.r.domElement);this.size();if(!this.raf)this.loop();return true},
+size(){if(!this.el)return;const w=this.el.clientWidth||300,h=this.el.clientHeight||300;this.r.setSize(w,h,false);this.cam.aspect=w/h;
+const m=this.mode;if(m==='hero'){this.cam.fov=27;this.cam.position.set(0.05,1.6,2.7);this.cam.lookAt(0,1.43,0)}else{this.cam.fov=30;this.cam.position.set(0.1,1.3,3.5);this.cam.lookAt(0,1.0,0)}
+if(w/h<0.75)this.cam.position.z*=1.25;this.cam.updateProjectionMatrix()},
+loop(){const f=()=>{this.raf=requestAnimationFrame(f);if(!this.el||!this.el.isConnected||document.hidden)return;this.frame()};f()},
+frame(){const now=performance.now(),t=(now-this.t0)/1000,T=this.T;
+while(this.q.length&&this.q[0].e<now)this.q.shift();
+let tg=this.pose('g'),k=0;
+if(this.q.length&&this.q[0].s<=now){const it=this.q[0],u=(now-it.s)/(it.e-it.s);k=u<0.4?u/0.4:u<0.55?1:1-(u-0.55)/0.45;k=k*k*(3-2*k);tg=this.pose(it.k)}
+const g=this.pose('g'),c=this.cur,lerp=(a,b)=>a+(b-a)*k;
+c.l=g.l.clone().lerp(tg.l,k);c.r=g.r.clone().lerp(tg.r,k);c.lp=g.lp.clone().lerp(tg.lp,k);c.rp=g.rp.clone().lerp(tg.rp,k);c.ty=lerp(g.ty,tg.ty);c.rz=lerp(g.rz,tg.rz);c.dip=lerp(g.dip,tg.dip);c.step=lerp(0,tg.step);
+const bob=RM?0:Math.sin(t*4.2)*0.012,sway=RM?0:Math.sin(t*2.1)*0.03;
+this.body.rotation.y=-0.42+sway*0.5;this.body.position.set(sway*0.3,0,c.step);
+this.torso.position.y=0.98+bob-c.dip;this.torso.rotation.set(0.06,c.ty,c.rz);this.pel.position.y=0.93+bob*0.6-c.dip*0.7;this.pel.rotation.y=c.ty*0.4;
+this.head.rotation.set(0.1,-c.ty*0.3,0);
+this.body.updateMatrixWorld(true);
+const tw=x=>this.torso.localToWorld(x.clone());
+for(const [A,side,tgt,pole] of[[this.L,1,c.l,c.lp],[this.R,-1,c.r,c.rp]]){
+const S0=tw(this.v(0.2*side,0.47,0)),W=tw(tgt),P=tw(this.v(0.2*side,0.47,0).add(pole));
+const s=this.ik(S0,W,P,0.29,0.27);this.seg(A.u,S0,s.E);this.seg(A.f,s.E,s.W);
+const dir=s.W.clone().sub(s.E).normalize();A.g.position.copy(s.W).addScaledVector(dir,0.06);A.g.quaternion.setFromUnitVectors(this.v(0,0,1),dir)}
+const bw=x=>this.body.localToWorld(x.clone());
+for(const [Lg,side,fz] of[[this.LL,1,0.2],[this.RL,-1,-0.2]]){
+const hip=bw(this.v(0.095*side,0.9+bob*0.6-c.dip*0.7,0)),ft=bw(this.v(0.15*side,0.07,fz+(side>0?c.step*0.4:0)));
+const s=this.ik(hip,ft,bw(this.v(0.15*side,0.5,fz+0.6)),0.44,0.44);
+this.seg(Lg[0],hip,hip.clone().lerp(s.E,0.32));this.seg(Lg[1],hip.clone().lerp(s.E,0.3),s.E);this.seg(Lg[2],s.E,s.W);
+const fo=this.feet[side>0?0:1];fo.position.copy(s.W).add(this.v(0,-0.025,0.05));fo.rotation.y=this.body.rotation.y+(side>0?0.2:0.6)}
+this.r.render(this.sc,this.cam)}
+};
+addEventListener('resize',()=>Coach.size());
+
+/* ---------- zvuk ---------- */
+let AC=null;
+function beep(f=880,d=0.15,n=1){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*0.22;o.frequency.value=f;o.type='square';g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.12,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+0.02)}}catch(e){}}
+const WORD={'1':'jeden','2':'dva','3':'tri','4':'štyri','5':'päť','6':'šesť','úhyb':'úhyb','blok':'blok','krok':'krok'};
+const NAME={'1':'Jab','2':'Krížny','3':'Ľavý hák','4':'Pravý hák','5':'Ľavý zvrchu','6':'Pravý zvrchu','úhyb':'Úhyb','blok':'Blok','krok':'Krok'};
+function say(text,rate=1.15){if(!S.voice||!tts)return;try{tts.speak(text,{language:'sk',rate}).catch(()=>{})}catch(e){}}
+
+/* ---------- render ---------- */
+function render(){
+if(Cam.on&&!(S.step==='app'&&tab==='kamera'))camStop();
+const f={welcome:rWelcome,quiz:rQuiz,build:rBuild,ready:rReady,app:rApp}[S.step]||rWelcome;f();
+const h=app.querySelector('[data-coach]');if(h){if(!Coach.mount(h,h.dataset.coach))h.classList.add('nocoach')}
+}
+function rWelcome(){app.innerHTML=`<div class="scr"><div class="logo" style="margin-top:10px">IP<b>PO</b></div>
+<div class="hero" data-coach="hero"><div class="brush">DISCIPLÍNA<br>BUDUJE<br>SLOBODU</div></div>
+<h1 class="big">30 dní.<span>Jeden boxer.</span></h1>
+<p class="mut" style="font-size:17px;margin:14px 0 0">Odpovieš na 30 otázok a IPPO ti postaví boxerský kemp na mieru. 3D tréner ťa vedie každým kolom a kamera ti ohodnotí techniku.</p>
+<div style="flex:1"></div></div><div class="foot"><button class="cta" data-act="begin">ZAČAŤ</button></div>`}
+function rQuiz(){
+const q=Q[S.qi],v=S.a[q.id],n=S.qi+1;let body='',can=true;
+if(q.type==='one')body=`<div class="opts">${q.o.map(o=>`<button class="opt${v===o?' on':''}" data-act="pick" data-v="${esc(o)}"><span class="dot"></span>${esc(o)}</button>`).join('')}</div>`,can=v!=null;
+else if(q.type==='multi'){const a=v||[];body=`<div class="opts">${q.o.map(o=>`<button class="opt sq${a.includes(o)?' on':''}" data-act="tog" data-v="${esc(o)}"><span class="dot"></span>${esc(o)}</button>`).join('')}</div>`;can=a.length>0}
+else if(q.type==='num'){const x=v??(q.from&&S.a[q.from]?S.a[q.from]:q.def);if(v==null)S.a[q.id]=x;body=`<div class="num"><button class="pm" data-act="inc" data-d="-1" aria-label="Menej">−</button><output id="nv">${x}<small>${esc(q.u)}</small></output><button class="pm" data-act="inc" data-d="1" aria-label="Viac">+</button></div><input type="range" id="nr" min="${q.min}" max="${q.max}" value="${x}" aria-label="${esc(q.t)}">`}
+else{body=`<input class="txt" id="qt" maxlength="24" autocomplete="given-name" placeholder="${esc(q.ph)}" value="${esc(v||'')}">`;can=!!(v||'').trim()}
+app.innerHTML=`<div class="scr"><div class="qtop"><button class="back" data-act="qback" aria-label="Späť">${I.back}</button><div class="bar"><i style="width:${n/Q.length*100}%"></i></div><span class="qn">${n}/${Q.length}</span></div>
+<h2 class="qh">${esc(q.t)}</h2>${q.s?`<p class="qs">${esc(q.s)}</p>`:''}${body}<div style="flex:1;min-height:20px"></div></div>
+<div class="foot"><button class="cta" id="qnext" data-act="qnext"${can?'':' disabled'}>POKRAČOVAŤ</button></div>`;
+const r=document.getElementById('nr');if(r)r.oninput=()=>{S.a[q.id]=+r.value;document.getElementById('nv').firstChild.nodeValue=r.value};
+const t=document.getElementById('qt');if(t){t.oninput=()=>{S.a.meno=t.value;document.getElementById('qnext').disabled=!t.value.trim()};t.onkeydown=e=>{if(e.key==='Enter'&&t.value.trim())act.qnext()};if(!v)setTimeout(()=>t.focus(),50)}
+}
+function rBuild(){const p=prof(),L=['Analyzujem tvoje odpovede','Nastavujem úroveň: '+LVL[p.lvl],'Plánujem '+p.freq+' tréningy týždenne po '+p.mins+' min','Pripravujem kombá na '+FOK[p.fokus].toLowerCase()];
+app.innerHTML=`<div class="scr" style="padding-bottom:40px"><div class="logo" style="margin-top:10px">IP<b>PO</b></div><div class="pct" id="pc">0 %</div><h2 style="font-size:32px;margin-top:8px">Staviam tvoj kemp</h2><ul class="cl">${L.map(x=>`<li>${I.check}${esc(x)}</li>`).join('')}</ul><div class="bar" style="flex:none;margin-top:30px"><i id="pb" style="width:0"></i></div></div>`;
+const t0=performance.now(),D=2600,li=app.querySelectorAll('.cl li');
+const f=()=>{const u=Math.min(1,(performance.now()-t0)/D);const pc=document.getElementById('pc');if(!pc)return;pc.textContent=Math.round(u*100)+' %';document.getElementById('pb').style.width=u*100+'%';li.forEach((l,i)=>l.classList.toggle('on',u>i/li.length+0.05));if(u<1)requestAnimationFrame(f);else setTimeout(()=>{S.step='ready';save();render()},350)};requestAnimationFrame(f)}
+function rReady(){const p=prof(),s=session(1);
+app.innerHTML=`<div class="scr"><div class="logo" style="margin-top:10px">IP<b>PO</b></div>
+<div class="hero" data-coach="hero"><div class="brush">DISCIPLÍNA<br>BUDUJE<br>SLOBODU</div></div>
+<h1 class="big">${esc(p.name)},<span>tvoj kemp je pripravený.</span></h1>
+<p class="mut" style="margin:16px 0 8px">Postavený z tvojich 30 odpovedí.</p>
+<div style="display:grid;gap:14px;margin-top:6px">
+<div class="plan hi"><span class="tag">NA MIERU</span><div><h3>30-dňový kemp</h3><span class="mut">${esc(LVL[p.lvl])}</span></div><div class="v">${p.freq}×<small>týždenne</small></div></div>
+<div class="plan"><div><h3>Tréning <span class="badge">${esc(FOK[p.fokus].toUpperCase())}</span></h3><span class="mut">rozcvička, technika, kombá, burnout</span></div><div class="v">${Math.round(secOf(s)/60)} min<small>~${kcal(s)} kcal</small></div></div>
+<div class="plan"><div><h3>Tvoje dni</h3><span class="mut">${p.days.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(d=>DNI[(d+6)%7].slice(0,2)).join(' · ')}</span></div><div class="v">${p.south?'Ľavák':'Pravák'}<small>${p.south?'pravá noha vpredu':'ľavá noha vpredu'}</small></div></div>
+</div>
+<p class="note">${I.shield}Plán sa po každom tréningu prispôsobí tomu, ako ti išlo.</p></div>
+<div class="foot"><button class="cta" data-act="go">ZAČAŤ KEMP</button></div>`}
+const TABS=[['dnes','Dnes',I.home],['kemp','Kemp',I.cal],['kamera','Kamera',I.cam],['profil','Profil',I.user]];
+function rApp(){const inner={dnes:tDnes,kemp:tKemp,kamera:tKam,profil:tProf}[tab]();
+app.innerHTML=`<div class="scr" id="sc">${inner}<div style="height:24px;flex:none"></div></div><nav class="tabs">${TABS.map(t=>`<button class="${tab===t[0]?'on':''}" data-act="tab" data-v="${t[0]}">${t[2]}${t[1]}</button>`).join('')}</nav>`;
+if(tab==='kamera')camBind()}
+function blocksHtml(s){const tot=secOf(s);return s.blocks.map(b=>{const x=b.steps.reduce((a,y)=>a+y.sec,0);return`<div class="blk"><b>${esc(b.n)}</b><div class="tr"><i style="width:${Math.max(6,x/tot*100)}%"></i></div><span class="mut sm">${Math.max(1,Math.round(x/60))} min</span></div>`}).join('')}
+function tDnes(){const p=prof(),n=dayNum();
+if(n>30)return`<div class="top"><div class="logo">IP<b>PO</b></div></div><div class="hero mini" data-coach="full"><div class="brush">HOTOVO</div></div><h1 class="dayh">Kemp<span>dokončený.</span></h1><p class="mut">${Object.keys(S.done).length} tréningov za 30 dní. Môžeš začať nový kemp s vyššou úrovňou.</p><button class="cta" data-act="newcamp" style="margin-top:16px">NOVÝ KEMP</button>`;
+const s=session(n),done=S.done[n];
+return`<div class="top"><div class="logo" style="text-align:left;padding-left:0">IP<b>PO</b></div><div class="streak">${I.flame}${streak()}</div></div>
+<div class="hero mini" data-coach="full"><div class="brush">${s.rest?'ODDYCH<br>JE TIEŽ<br>TRÉNING':'DNES<br>MAKÁŠ'}</div></div>
+<h1 class="dayh">Deň ${n}<span>${esc(s.t)}</span></h1>
+<p class="mut" style="margin:8px 0 14px">${esc(s.ph)} · ${Math.round(secOf(s)/60)} min · ~${kcal(s)} kcal${done?' · splnené':''}</p>
+<div class="card">${blocksHtml(s)}</div>
+<button class="cta" data-act="start" data-v="${n}" style="margin-top:16px">${done?'TRÉNOVAŤ ZNOVA':s.rest?'ZAČAŤ STREČING':'ZAČAŤ TRÉNING'}</button>
+${ai('kamera')!==2?`<button class="ghost" data-act="tab" data-v="kamera" style="width:100%;margin-top:10px">Skontrolovať techniku kamerou</button>`:''}`}
+function tKemp(){const n=dayNum(),s=sel&&session(sel);
+const tiles=Array.from({length:30},(_,i)=>{const d=i+1,tr=isTrain(d),cl=['dy',S.done[d]?'done':'',d===n?'today':'',!tr&&!S.done[d]?'rest':'',tr&&!S.done[d]&&d<n?'miss':'',sel===d?'sel':''].join(' ');
+return`<button class="${cl}" data-act="sel" data-v="${d}" aria-label="Deň ${d}">${d}<small>${S.done[d]?'hotovo':tr?(d===30?'finále':'tréning'):'voľno'}</small></button>`}).join('');
+const done=Object.keys(S.done).filter(k=>k<=30).length,tot=Array.from({length:30},(_,i)=>isTrain(i+1)).filter(Boolean).length;
+return`<div class="top"><h2 style="font-size:30px">Tvoj kemp</h2><span class="streak">${done}/${tot}</span></div>
+<div class="bar" style="flex:none;margin:12px 0 18px"><i style="width:${done/tot*100}%"></i></div>
+<div class="grid30">${tiles}</div>
+${s?`<div class="card" style="margin-top:16px"><div class="top"><h3 style="font-size:20px">Deň ${sel} · ${esc(s.t)}</h3><span class="mut sm">${Math.round(secOf(s)/60)} min</span></div>${blocksHtml(s)}${sel<=n?`<button class="cta" data-act="start" data-v="${sel}" style="margin-top:12px">ZAČAŤ</button>`:`<p class="mut sm" style="margin:10px 0 0;display:flex;gap:6px;align-items:center">${I.lock}Odomkne sa ${esc(dateOf(sel).toLocaleDateString('sk-SK',{weekday:'long',day:'numeric',month:'numeric'}))}</p>`}</div>`:'<p class="mut sm" style="margin-top:12px">Ťukni na deň a uvidíš jeho tréning.</p>'}
+<h3 class="sec">4 fázy</h3>${PH.map((x,i)=>`<div class="wk"><b>${i+1}</b><div><strong>${esc(x[0])}</strong><div class="mut sm">${esc(x[1])}</div></div></div>`).join('')}
+<h3 class="sec">Čísla úderov</h3><div class="card">${['1','2','3','4','5','6'].map(k=>`<div class="blk" style="grid-template-columns:40px 1fr"><b style="font:400 22px 'Archivo Black';color:var(--red)">${k}</b><span>${NAME[k]}</span></div>`).join('')}</div>`}
+function tProf(){const p=prof(),h=S.cam.slice(-6);
+return`<div class="top"><h2 style="font-size:30px">${esc(p.name)}</h2><span class="streak">${I.flame}${streak()}</span></div>
+<p class="mut" style="margin:6px 0 18px">${esc(LVL[p.lvl])} · ${esc(S.a.ciel||'')}</p>
+<div class="stats"><div class="st"><b>${S.stats.s}</b><span>tréningov</span></div><div class="st"><b>${S.stats.min}</b><span>minút</span></div><div class="st"><b>${S.stats.p}</b><span>úderov</span></div></div>
+<h3 class="sec">Kontrola techniky</h3>${h.length?`<div class="card">${h.map(x=>`<div class="hb"><span class="mut sm">${esc(x.d.slice(5).split('-').reverse().join('.'))}</span><div class="tr"><i style="width:${x.sc}%"></i></div><b>${x.sc}</b></div>`).join('')}</div>`:'<p class="mut">Zatiaľ žiadne hodnotenie. Skús záložku Kamera.</p>'}
+<h3 class="sec">Tvoj plán</h3><div class="card">${[['Cieľ',S.a.ciel],['Tréning',p.freq+'× týždenne, '+p.mins+' min'],['Zameranie',FOK[p.fokus]],['Intenzita',S.a.intenz],['Váha',(S.a.vaha||'?')+' → '+(S.a.cvaha||'?')+' kg'],['Prispôsobenie',S.adapt>0?'ťažšie o '+S.adapt:S.adapt<0?'ľahšie o '+(-S.adapt):'podľa plánu']].map(r=>`<div class="blk" style="grid-template-columns:110px 1fr"><span class="mut">${r[0]}</span><b>${esc(r[1]||'')}</b></div>`).join('')}</div>
+<div class="row" style="margin-top:16px"><button class="ghost" data-act="voice">${S.voice?'Hlas trénera: zapnutý':'Hlas trénera: vypnutý'}</button><button class="ghost" data-act="edit">Upraviť odpovede</button><button class="ghost" data-act="reset">Začať odznova</button></div>`}
+
+/* ---------- akcie ---------- */
+let busy=false;
+const act={
+begin(){S.step='quiz';S.qi=0;save();render()},
+pick(b){const q=Q[S.qi];S.a[q.id]=b.dataset.v;save();app.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o===b));document.getElementById('qnext').disabled=false;if(busy)return;busy=true;setTimeout(()=>{busy=false;act.qnext()},230)},
+tog(b){const q=Q[S.qi],v=b.dataset.v;let a=(S.a[q.id]||[]).slice();if(a.includes(v))a=a.filter(x=>x!==v);else{if(q.ex!=null&&v===q.o[q.ex])a=[];else if(q.ex!=null)a=a.filter(x=>x!==q.o[q.ex]);a.push(v)}S.a[q.id]=a;save();rQuiz()},
+inc(b){const q=Q[S.qi];S.a[q.id]=clamp((+S.a[q.id]||q.def)+(+b.dataset.d),q.min,q.max);save();document.getElementById('nv').firstChild.nodeValue=S.a[q.id];document.getElementById('nr').value=S.a[q.id]},
+qnext(){if(S.qi<Q.length-1){S.qi++;save();render();app.querySelector('.scr').scrollTop=0}else{S.step='build';save();render()}},
+qback(){if(S.qi>0){S.qi--;save();render()}else{S.step=S.start?'app':'welcome';save();render()}},
+go(){if(!S.start)S.start=lk(today());S.voice=S.a.hlas!=='Nie, stačí na obrazovke';S.step='app';tab='dnes';save();render()},
+tab(b){tab=b.dataset.v;sel=null;render()},
+sel(b){const d=+b.dataset.v;sel=sel===d?null:d;const y=document.getElementById('sc').scrollTop;render();document.getElementById('sc').scrollTop=y},
+start(b){startW(+b.dataset.v)},
+voice(){S.voice=!S.voice;save();render()},
+edit(){S.step='quiz';S.qi=0;save();render()},
+reset(){dlg('Začať kemp odznova?','Vymaže sa postup v kempe, štatistiky aj hodnotenia. Odpovede ostanú.','Vymazať',()=>{S.done={};S.adapt=0;S.stats={s:0,min:0,p:0};S.cam=[];S.start=lk(today());save();render()})},
+newcamp(){S.done={};S.start=lk(today());S.adapt=Math.min(3,S.adapt+1);save();render()}
+};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=act[b.dataset.act]||Wact[b.dataset.act]||Cact[b.dataset.act];if(f)f(b)});
+function dlg(t,m,ok,fn){const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div class="card"><h3 style="font-size:24px">${esc(t)}</h3><p class="mut">${esc(m)}</p><div style="display:grid;gap:10px;margin-top:16px"><button class="cta" data-k="ok">${esc(ok)}</button><button class="ghost" data-k="no">Zrušiť</button></div></div>`;d.onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(e.target===d||k==='no')d.remove();if(k==='ok'){d.remove();fn()}};app.appendChild(d);d.querySelector('[data-k=ok]').focus()}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;app.appendChild(t);setTimeout(()=>t.remove(),2600)}
+
+/* ---------- prehrávač tréningu ---------- */
+let W=null;
+function startW(n){const s=session(n),steps=s.blocks.flatMap(b=>b.steps.map(x=>Object.assign({b:b.n},x)));
+W={n,s,steps,i:-1,left:3,paused:false,last:performance.now(),next:0,combo:null,p:0,el:0};
+const o=document.createElement('div');o.className='ov';o.id='ov';app.appendChild(o);beep(660,.12);
+o.innerHTML=`<div class="pl"><div class="top"><button class="back" data-act="wclose" aria-label="Ukončiť">${I.x}</button><strong id="wb">Priprav sa</strong><button class="back" data-act="wvoice" id="wv" aria-label="Hlas">${S.voice?I.vol:I.mute}</button></div>
+<div class="pstage" id="ps" data-coach2><div class="combo" id="wc"><b></b><span></span></div></div>
+<div class="segs" id="sg">${steps.map(()=>'<i></i>').join('')}</div>
+<div class="pt" id="wt">Začíname</div><div class="time" id="wtm">3</div><div class="pc" id="wcu">Postav sa do gardy.</div>
+<div class="ctl"><button class="rb" data-act="wprev" aria-label="Späť">${I.prev}</button><button class="rb main" data-act="wpause" id="wp" aria-label="Pauza">${I.pause}</button><button class="rb" data-act="wskip" aria-label="Preskočiť">${I.skip}</button></div></div>`;
+if(!Coach.mount(document.getElementById('ps'),'full'))document.getElementById('ps').style.minHeight='120px';
+say(prof().styl===0?'Pripraviť sa. Žiadne výhovorky.':'Poďme na to. Postav sa do gardy.');
+W.t=setInterval(wTick,100)}
+function wTick(){if(!W)return;const now=performance.now(),dt=(now-W.last)/1000;W.last=now;if(W.paused)return;
+W.left-=dt;if(W.i>=0)W.el+=dt;
+if(W.left<=0){wGo(W.i+1);return}
+const st=W.steps[W.i],L=Math.ceil(W.left);
+const tm=document.getElementById('wtm');if(tm)tm.textContent=W.i<0?L:Math.floor(L/60)+':'+String(L%60).padStart(2,'0');
+if(W.i>=0&&L<=3&&L>=1&&Math.ceil(W.left+dt)!==L)beep(520,.08);
+if(st&&st.k==='w'){W.next-=dt;if(W.next<=0&&W.left>1.5){
+if(st.combo){const c=st.pool[Math.floor(Math.random()*st.pool.length)];showCombo(c);W.next=st.gap+c.split('-').length*0.35}
+else if(st.demo){Coach.play(st.demo.split('-'));W.next=st.demo.length>3?2.4:1.4}else W.next=99}}}
+function showCombo(c){const parts=c.split('-'),el=document.getElementById('wc');if(!el)return;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
+el.querySelector('b').textContent=c;el.querySelector('span').textContent=parts.map(x=>NAME[x]||x).join(' · ');
+Coach.play(parts);W.p+=parts.filter(x=>/\d/.test(x)).length;say(parts.map(x=>WORD[x]||x).join(', '),1.3)}
+function wGo(i){if(!W)return;if(i>=W.steps.length){wEnd();return}
+W.i=clamp(i,0,W.steps.length-1);const st=W.steps[W.i];W.left=st.sec;W.next=1.2;
+const ps=document.getElementById('ps');ps.classList.toggle('rest',st.k==='r');
+document.getElementById('wb').textContent=st.b;document.getElementById('wt').textContent=st.t;document.getElementById('wcu').textContent=st.c;
+const wc=document.getElementById('wc');wc.querySelector('b').textContent=st.k==='r'?'Pauza':'';wc.querySelector('span').textContent=st.k==='r'&&W.steps[W.i+1]?'Ďalej: '+W.steps[W.i+1].t:'';
+document.querySelectorAll('#sg i').forEach((x,j)=>x.className=j<W.i?'d':j===W.i?'c':'');
+beep(st.k==='r'?440:880,.18,st.k==='r'?1:2);
+say(st.k==='r'?'Pauza.':st.t+'.',1.1)}
+function wEnd(){clearInterval(W.t);const n=W.n,min=Math.max(1,Math.round(W.el/60)),s=W.s;
+const o=document.getElementById('ov');beep(880,.2,3);say(prof().styl===0?'Hotovo. Takto sa to robí.':'Výborne, tréning je hotový!');
+o.innerHTML=`<div class="scr"><div class="hero mini" data-coach="full"><div class="brush">MAKAL SI</div></div><h1 class="dayh">Deň ${n}<span>hotový.</span></h1>
+<div class="stats" style="margin-top:18px"><div class="st"><b>${min}</b><span>minút</span></div><div class="st"><b>${W.p}</b><span>úderov</span></div><div class="st"><b>~${kcal(s)}</b><span>kcal</span></div></div>
+<h3 class="sec">Ako ti to išlo?</h3><p class="mut" style="margin-top:-6px">Podľa toho upravím ďalšie tréningy.</p>
+<div style="display:grid;gap:10px">${['Bolo to ľahké','Akurát','Bolo to ťažké'].map((x,i)=>`<button class="opt" data-act="wrate" data-v="${i}"><span class="dot"></span>${x}</button>`).join('')}</div><div style="height:30px"></div></div>`;
+const h=o.querySelector('[data-coach]');Coach.mount(h,'full');Coach.play(['1','2','3','2'])}
+const Wact={
+wpause(){if(!W)return;W.paused=!W.paused;document.getElementById('wp').innerHTML=W.paused?I.play:I.pause;if(W.paused&&tts)try{tts.stop()}catch(e){}},
+wskip(){if(W)wGo(W.i+1)},
+wprev(){if(W)wGo(Math.max(0,W.i-1))},
+wvoice(b){S.voice=!S.voice;save();b.innerHTML=S.voice?I.vol:I.mute;if(!S.voice&&tts)try{tts.stop()}catch(e){}},
+wclose(){if(!W)return;W.paused=true;dlg('Ukončiť tréning?','Tento tréning sa nezapočíta.','Ukončiť',()=>{clearInterval(W.t);W=null;try{tts&&tts.stop()}catch(e){}document.getElementById('ov')?.remove();render()});setTimeout(()=>{const d=app.querySelector('.dlg');if(d)d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-k=no]')){if(W)W.paused=false}})},0)},
+wrate(b){const r=+b.dataset.v,n=W.n,s=W.s;
+S.adapt=clamp(S.adapt+[1,0.5,-1][r],-2,3);if(!s.rest||!S.done[n])S.done[n]={d:lk(today()),r};S.stats.s++;S.stats.min+=Math.max(1,Math.round(W.el/60));S.stats.p+=W.p;
+W=null;save();document.getElementById('ov').remove();
+if(ai('kamera')===0&&!s.rest){tab='kamera';render();toast('Teraz ti skontrolujem techniku')}else{render();toast(['Pridám ti intenzitu','Super, ideme ďalej','Nabudúce trochu uberiem'][r])}}
+};
+
+/* ---------- kamera + AI hodnotenie ---------- */
+const Cam={on:false,len:60,res:null};
+let camS={};
+function tKam(){
+if(Cam.res)return camRes();
+return`<div class="top"><h2 style="font-size:30px">Kontrola techniky</h2></div>
+<div class="camv" id="cv"><video id="vid" playsinline muted></video>
+<div class="hud" id="hud" hidden><div class="tl" id="ct">0:00</div><div class="tr2"><svg class="ring" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" stroke="#ffffff22" stroke-width="8" fill="none"/><circle id="rg" cx="40" cy="40" r="34" stroke="#ff2b3a" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="214" stroke-dashoffset="214" transform="rotate(-90 40 40)"/><text id="rt" x="40" y="47" text-anchor="middle" fill="#fff" font-family="Archivo Black" font-size="22">–</text></svg></div>
+<div class="cnt" id="cc">0<small>úderov</small></div><div class="live"><i></i>AI SLEDUJE</div><div class="pulse l" id="pl"></div><div class="pulse r" id="pr"></div><div class="tip" id="tip">Postav sa do gardy a začni boxovať.</div></div>
+<div id="cpre" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(60% 50% at 50% 45%,#3a0610,#000)">${I.cam.replace('class="ic"','class="ic" style="width:56px;height:56px;stroke:var(--red)"')}<strong style="font-size:20px">Postav sa 2 až 3 metre od kamery</strong><span class="mut">Tak, aby ťa bolo vidno aspoň od kolien hore. Kamera sa vypne, keď kolo skončí.</span></div></div>
+<p class="mut sm" style="margin:12px 0 0">Kamera počíta údery podľa pohybu v obraze a každých pár sekúnd pošle snímku AI trénerovi. Ten ohodnotí gardu, bradu, lakte, postoj a vystretie úderov.</p>
+<h3 class="sec" style="margin-top:18px">Dĺžka kola</h3><div class="row">${[[30,'30 s'],[60,'1 min'],[180,'3 min']].map(x=>`<button class="chip${Cam.len===x[0]?' on':''}" data-act="clen" data-v="${x[0]}" id="cl${x[0]}">${x[1]}</button>`).join('')}</div>
+<button class="cta" id="cgo" data-act="cstart" style="margin-top:16px">ZAPNÚŤ KAMERU</button>`}
+function camBind(){}
+const SK=[['garda','Garda'],['brada','Brada'],['lakte','Lakte'],['postoj','Postoj'],['udery','Údery']];
+const Cact={
+clen(b){Cam.len=+b.dataset.v;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b))},
+async cstart(){if(Cam.on){camFinish();return}
+let st;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false})}catch(e){
+toast(e&&e.name==='NotFoundError'?'Nenašiel som žiadnu kameru':'Kamera tu nie je dostupná. Skús IPPO v prehliadači na počítači.');return}
+const v=document.getElementById('vid');if(!v){st.getTracks().forEach(t=>t.stop());return}
+v.srcObject=st;try{await v.play()}catch(e){}
+Cam.on=true;Cam.st=st;camS={t0:performance.now(),n:0,l:0,r:0,prev:null,bl:0.002,br:0.002,cl:0,cr:0,sc:[],tips:[],pend:false,nextAi:2.5,frames:[]};
+document.getElementById('cpre').style.display='none';document.getElementById('hud').hidden=false;const g=document.getElementById('cgo');g.textContent='UKONČIŤ KOLO';
+beep(880,.18,2);say('Kolo začína. Boxuj!');
+const sm=document.createElement('canvas');sm.width=80;sm.height=60;Cam.sm=sm;Cam.big=document.createElement('canvas');
+Cam.raf=requestAnimationFrame(camLoop)},
+cagain(){Cam.res=null;render()}
+};
+function camLoop(){if(!Cam.on)return;Cam.raf=requestAnimationFrame(camLoop);const v=document.getElementById('vid');if(!v||v.readyState<2)return;
+const now=performance.now(),el=(now-camS.t0)/1000,left=Math.max(0,Cam.len-el);
+const ct=document.getElementById('ct');if(ct)ct.textContent=Math.floor(Math.ceil(left)/60)+':'+String(Math.ceil(left)%60).padStart(2,'0');
+if(left<=0){camFinish();return}
+const c=Cam.sm.getContext('2d',{willReadFrequently:true});c.drawImage(v,0,0,80,60);const d=c.getImageData(0,0,80,60).data,g=new Float32Array(4800);
+for(let i=0;i<4800;i++)g[i]=(d[i*4]*0.3+d[i*4+1]*0.59+d[i*4+2]*0.11)/255;
+if(camS.prev){let L=0,R=0;for(let y=3;y<44;y++)for(let x=0;x<80;x++){const k=y*80+x,df=Math.abs(g[k]-camS.prev[k]);if(df>0.09){if(x<40)L+=df;else R+=df}}
+L/=1640;R/=1640;
+for(const [s,e] of[['l',L],['r',R]]){const b='b'+s,cd='c'+s;if(e>Math.max(0.018,camS[b]*2.6)&&now>camS[cd]){camS[s]++;camS.n++;camS[cd]=now+260;const p=document.getElementById(s==='l'?'pr':'pl');if(p){p.classList.add('on');setTimeout(()=>p.classList.remove('on'),120)}}camS[b]=camS[b]*0.97+e*0.03}
+const cc=document.getElementById('cc');if(cc)cc.firstChild.nodeValue=camS.n}
+camS.prev=g;
+if(el>camS.nextAi&&!camS.pend){camS.nextAi=el+6;camAi(v)}}
+function grab(v,w){const c=Cam.big,h=Math.round(w*v.videoHeight/v.videoWidth);c.width=w;c.height=h;const x=c.getContext('2d');x.translate(w,0);x.scale(-1,1);x.drawImage(v,0,0,w,h);return new Promise(r=>c.toBlob(r,'image/jpeg',0.72))}
+async function camAi(v){if(!sample||!sampleImg){setTip(localTip());return}
+camS.pend=true;try{const b=await grab(v,448);if(camS.frames.length<3||Math.random()<0.3){camS.frames.push(b);if(camS.frames.length>3)camS.frames.shift()}
+const p=prof();
+const r=await sample.json(`Si boxerský tréner. Na obrázku je človek, ktorý práve trénuje tieňový box pred kamerou (obraz je zrkadlový). Je to ${p.south?'ľavák, pravá':'pravák, ľavá'} noha by mala byť vpredu, úroveň: ${LVL[p.lvl]}.
+Posúď z tohto jedného snímku jeho techniku. Vráť iba JSON:
+{"vidno":true/false (či vidno človeka aspoň od pása hore),"garda":0-10,"brada":0-10,"lakte":0-10,"postoj":0-10,"udery":0-10,"tip":"jedna krátka konkrétna rada po slovensky, najviac 8 slov, v rozkazovacom spôsobe","dobre":"čo robí dobre, najviac 6 slov"}
+garda = ruky pri tvári, brada = sklopená a chránená, lakte = pri tele, postoj = šírka a pokrčenie nôh, udery = vystretie a návrat ruky. Buď prísny ale férový.`,{images:[b],modelTier:'default'});
+if(!Cam.on)return;
+if(r&&r.vidno===false){setTip('Postav sa celý do záberu.');return}
+if(r&&typeof r.garda==='number'){const o={};SK.forEach(([k])=>o[k]=clamp(+r[k]||0,0,10));camS.sc.push(o);if(r.tip){camS.tips.push(String(r.tip));setTip(String(r.tip),true)}if(r.dobre)camS.good=String(r.dobre);ring()}
+}catch(e){if(e&&e.code==='not_granted'){sampleImg=false;setTip(localTip())}else if(e&&e.code==='rate_limited')camS.nextAi+=10}finally{camS.pend=false}}
+function localTip(){const t=['Ruky hore pri lícach!','Brada dole!','Lakte k telu!','Po údere hneď späť do gardy!','Pérkuj na špičkách!','Dýchaj pri každom údere!'];return t[Math.floor(Math.random()*t.length)]}
+function setTip(t,spk){const e=document.getElementById('tip');if(!e)return;e.style.opacity=0;setTimeout(()=>{e.textContent=t;e.style.opacity=1},200);if(spk)say(t,1.1)}
+const avg=()=>{if(!camS.sc.length)return null;const o={};SK.forEach(([k])=>o[k]=camS.sc.reduce((a,x)=>a+x[k],0)/camS.sc.length);o.all=Math.round(SK.reduce((a,[k])=>a+o[k],0)/SK.length*10);return o};
+function ring(){const a=avg();if(!a)return;const rg=document.getElementById('rg'),rt=document.getElementById('rt');if(rg)rg.setAttribute('stroke-dashoffset',214-214*a.all/100);if(rt)rt.textContent=a.all}
+function camStop(){Cam.on=false;cancelAnimationFrame(Cam.raf);if(Cam.st)Cam.st.getTracks().forEach(t=>t.stop());Cam.st=null}
+async function camFinish(){const secs=Math.round((performance.now()-camS.t0)/1000);camStop();beep(440,.3,2);
+const a=avg(),pace=Math.round(camS.n/Math.max(1,secs)*60);
+Cam.res={a,n:camS.n,secs,pace,tips:[...new Set(camS.tips)].slice(-3),good:camS.good||'',verdict:null};
+if(a){S.cam.push({d:lk(today()),sc:a.all,n:camS.n,s:secs});S.cam=S.cam.slice(-30);S.stats.p+=camS.n;save()}
+render();
+if(a&&sample){try{const r=await sample(`Si boxerský tréner. Zhodnoť tieňový box zverenca v 2 až 3 vetách po slovensky, priamo k nemu (tykaj), ${prof().styl===0?'prísne':'povzbudivo'}. Údaje: dĺžka ${secs} s, ${camS.n} úderov (${pace} za minútu), priemerné známky 0-10: garda ${a.garda.toFixed(1)}, brada ${a.brada.toFixed(1)}, lakte ${a.lakte.toFixed(1)}, postoj ${a.postoj.toFixed(1)}, údery ${a.udery.toFixed(1)}. Rady počas kola: ${Cam.res.tips.join('; ')||'žiadne'}. Povedz, čo zlepšiť ako prvé. Bez úvodu, bez odrážok.`,{modelTier:'default'});
+if(Cam.res){Cam.res.verdict=r.text.trim();const e=document.getElementById('verd');if(e)e.textContent=Cam.res.verdict;say(Cam.res.verdict,1.05)}}catch(e){const el=document.getElementById('verd');if(el)el.textContent=''}}}
+function camRes(){const R=Cam.res,a=R.a;
+return`<div class="top"><h2 style="font-size:30px">Hodnotenie</h2></div>
+${a?`<div class="card" style="margin-top:12px;display:flex;align-items:center;gap:18px;flex-wrap:wrap"><div class="score">${a.all}<small>/100</small></div><div><strong style="font-size:18px">${a.all>=80?'Výborná technika':a.all>=60?'Dobrý základ':a.all>=40?'Ešte popracuj':'Začiatky bolia'}</strong>${R.good?`<div class="mut sm">Dobre: ${esc(R.good)}</div>`:''}</div></div>
+<div class="card" style="margin-top:12px">${SK.map(([k,n])=>`<div class="hb"><span>${n}</span><div class="tr"><i style="width:${a[k]*10}%"></i></div><b>${a[k].toFixed(1)}</b></div>`).join('')}</div>
+<p id="verd" style="font-size:17px;margin:16px 0 0">${R.verdict?esc(R.verdict):'<span class="mut">Tréner píše hodnotenie…</span>'}</p>`:`<p class="mut" style="margin-top:12px">AI hodnotenie tu nie je dostupné alebo kolo bolo príliš krátke. Údery som spočítal z pohybu.</p>`}
+<div class="stats" style="margin-top:16px"><div class="st"><b>${R.n}</b><span>úderov</span></div><div class="st"><b>${R.pace}</b><span>za minútu</span></div><div class="st"><b>${R.secs}s</b><span>kolo</span></div></div>
+${R.tips.length?`<h3 class="sec">Na čo si dať pozor</h3><div class="card">${R.tips.map(t=>`<div class="blk" style="grid-template-columns:28px 1fr">${I.check.replace('class="ic"','class="ic" style="stroke:var(--red)"')}<span>${esc(t)}</span></div>`).join('')}</div>`:''}
+<p class="mut sm" style="margin-top:12px">Počet úderov je odhad z pohybu v obraze.</p>
+<button class="cta" data-act="cagain" style="margin-top:12px">ĎALŠIE KOLO</button>`}
+
+/* ---------- štart ---------- */
+const H=window.claude?.hot;
+function boot(){render()}
+if(H&&H.snapshot)try{H.snapshot(()=>({tab}))}catch(e){}
+if(H&&H.ready)try{H.ready(d=>{if(d&&d.tab)tab=d.tab;boot()})}catch(e){boot()}else boot();
+}
+</script>
+</body>
+</html>
