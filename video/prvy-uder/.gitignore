@@ -1,0 +1,10 @@
+node_modules/
+fr/
+st/
+*.wav
+*.jpg
+v/
+timing.json
+cues.json
+*.mp4
+log*.txt
