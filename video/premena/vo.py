@@ -4,9 +4,9 @@ SR=48000
 SLOT={'n01':(.2,3.3),'n02':(3.6,1.4),'n03':(5.1,1.4),'n04':(6.6,1.55),'n05':(8.2,2.8),'n06':(12.0,1.6),'n07':(13.5,1.6),'n08':(15.2,2.8),
  'n09':(18.3,1.8),'n10':(20.3,2.2),'n11':(28.5,2.4),'n12':(31.2,2.4),'n13':(33.9,2.1),'n14':(36.3,2.2),'n15':(38.7,2.7),
  'o01':(41.8,1.85),'o02':(43.75,1.5),
- 'c3':(22.85,1.05),'c2':(24.0,1.05),'c1':(25.15,1.2),'e01':(58.05,2.0),
+ 'c3':(22.85,1.05),'c2':(24.0,1.05),'c1':(25.15,1.2),
  'h01':(45.2,2.3),'h02':(47.5,1.3),'h03':(48.9,2.2),'h04':(51.3,2.0),'h05':(53.5,1.1),'h06':(55.4,1.5)}
-PAD=1.0  # extra seconds at the end so the last line finishes
+PAD=0.0  # extra seconds at the end so the last line finishes
 rd=lambda p:(lambda w:np.frombuffer(w.readframes(w.getnframes()),'<i2').astype(float).reshape(-1,w.getnchannels())/32767)(wave.open(p))
 mix=rd('mix.wav');mix=np.concatenate([mix,np.zeros((int(PAD*SR),2))]);N=len(mix);vo=np.zeros(N);miss=[]
 for n,(t,mx) in SLOT.items():

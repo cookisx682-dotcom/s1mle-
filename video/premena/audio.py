@@ -127,6 +127,9 @@ put(mus,choir([53,60,65,69,72],2.6,.05,1.2),54.6,.5)
 put(mus,brass([41,48,53,57],1.1),54.6,.5);put(mus,brass([46,50,53,58],.8),55.7,.45);put(mus,brass([48,52,55,60],1.2),56.4,.5)
 arp([Fm,Bbm,Cm],54.65,57,124,0,.22,(0,1,2,1))
 for i,dt in enumerate([0,.5,1,1.25,1.5,1.75,2,2.2]):put(mus,taiko(1 if dt in(0,1,2) else .55,60),54.6+dt,.55,(i%2-.5)*.3)
+# 57-60 warm resolve and fade
+put(mus,pad([53,60,65,69,72],3.4,.6,2.2,200,2600),56.9,.3);put(mus,choir([65,69,72],3.2,.8,2),57,.25)
+for t,m in[(57.1,77),(57.6,76),(58.1,72),(58.8,69),(58.8,53)]:put(mus,piano(m,2.5,.26),t)
 # ---------- sfx from cues
 cues=json.load(open('cues.json'))
 for t,n in cues:

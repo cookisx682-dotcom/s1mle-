@@ -315,12 +315,10 @@ shot(53.4,55.3,(t,lt,k)=>{FX.face=1.1;mode('night');shadowAt(8,4);torches(t,.7);
  FX.flash=lt>1.2?Math.max(0,1-(lt-1.2)/.25):0;FX.flashC='#c8f4ff';FX.lines=lt>1.2&&lt<1.7?1-pr(lt,1.2,1.7):0;FX.linesC='rgba(200,245,255,.85)';FX.tint=['rgba(60,200,255,',.1*ch];
  camAt(mv([9.6,7.2,16.5],[9.8,6.9,15.6],io(k)),[5.6,3.6,3],40,lt>1.2&&lt<1.5?.12:0,t);
  const b=pr(lt,.08,.3)*(1-pr(lt,1.12,1.22));if(b>0){cam.updateMatrixWorld();const p=V3.set(6.9,7.1,6.0).project(cam),px=(p.x+1)/2*W,py=(1-p.y)/2*H,q=V3.set(8.2,6,6.5).project(cam);FX.bub=[px,py,ob(b),(q.x+1)/2*W,(1-q.y)/2*H]}});
-shot(55.3,57,(t,lt,k)=>{FX.face=1.7;mode('night');shadowAt(8,4);torches(t,.7);place(hero,8,0,6.5,Math.PI);ballAt(lt+1.88);hero.face(lt<.55?'shock':'smile');pose(hero,{aL:[-1.25,0,.28],aR:[-1.25,0,-.28],head:[.3,0,0]});
+shot(55.3,60,(t,lt,k)=>{FX.face=1.7;mode('night');shadowAt(8,4);torches(t,.7);place(hero,8,0,6.5,Math.PI);ballAt(lt+1.88);hero.face(lt<.55?'shock':'smile');const dn=eo(pr(lt,2.2,3.2));pose(hero,{aL:[-1.25*(1-dn)-.15*dn,0,.28*(1-dn)],aR:[-1.25*(1-dn)-.15*dn,0,-.28*(1-dn)],head:[.3-.15*dn,-.5*dn,0]});
  const h1=wp(hero.r.aL,0,-1.9,0),h2=wp(hero.r.aR,0,-1.9,0),g=.9+.25*Math.sin(t*9);handG.visible=handG2.visible=true;handG.position.fromArray(h1);handG2.position.fromArray(h2);handG.scale.setScalar(g);handG2.scale.setScalar(g);
  magic.run(t,{base:(i,a)=>i%2?h1:h2,rise:1,life:.6,size:.12,spread:.6,blue:true,k:.6});FX.tint=['rgba(60,200,255,',.06];
- camAt(mv([6.4,5.5,-.6],[6.8,5.3,.4],io(k)),[8,4.3,6.5],40)});
-// S14 end card
-cue(57,'end');shot(57,60,(t,lt)=>{FX.black=1;FX.end=lt});
+ const k1=io(pr(lt,0,1.7)),k2=io(pr(lt,1.9,4.6));camAt(mv(mv([6.4,5.5,-.6],[6.8,5.3,.4],k1),[1.6,8.2,-9],k2),mv([8,4.3,6.5],[5.4,2.6,4],k2),40);FX.fade=pr(lt,3.9,4.7)});
 // ================= overlay =================
 const out=document.createElement('canvas');out.width=W;out.height=H;document.body.append(out);out.style.height='100vh';const X=out.getContext('2d');
 const hahaP=[[160,560],[880,470],[140,900],[930,880],[200,1120],[880,1150]];
@@ -338,6 +336,7 @@ function overlay(t){
  if(FX.flash>0){X.fillStyle=FX.flashC;X.globalAlpha=Math.min(1,FX.flash);X.fillRect(0,0,W,H);X.globalAlpha=1}
  if(FX.impact){X.save();X.globalCompositeOperation='difference';X.fillStyle='#fff';X.fillRect(0,0,W,H);X.restore();X.save();X.globalCompositeOperation='multiply';X.fillStyle='#ff2020';X.fillRect(0,0,W,H);X.restore()}
  if(FX.bub)bubble(...FX.bub);
+ if(FX.fade){X.fillStyle=`rgba(0,0,0,${FX.fade})`;X.fillRect(0,0,W,H)}
  for(const c of CAPS)if(t>=c[0]&&t<c[1])words(t,c);
 }
 function bubble(x,y,s,hx,hy){X.fillStyle='#fff';X.strokeStyle='#000';X.lineWidth=8;[[.55,24],[.75,15]].forEach(([f,r])=>{X.beginPath();X.arc(x+(hx-x)*f,y+(hy-y)*f,r*s,0,7);X.fill();X.stroke()});X.save();X.translate(x,y);X.scale(s,s);X.beginPath();X.ellipse(0,0,150,112,0,0,7);X.fill();X.stroke();
@@ -349,7 +348,7 @@ function endCard(t,lt){X.fillStyle='#000';X.fillRect(0,0,W,H);const k=pr(lt,.35,
 // ================= render =================
 window.CUES=CUES;window.END=60;window.CAPS=CAPS;
 const fires=[pillar,torchF,burst,magic,tears];
-window.renderAt=t=>{room.visible=false;door.rotation.y=0;bolt.position.z=-2.5;roomL.intensity=0;FX={bub:null,lines:0,flash:0,vig:0,desat:0,haha:0,tint:null,impact:false,black:0};ACT.forEach(a=>{a.visible=false;a.rest&&a.rest()});
+window.renderAt=t=>{room.visible=false;door.rotation.y=0;bolt.position.z=-2.5;roomL.intensity=0;FX={fade:0,bub:null,lines:0,flash:0,vig:0,desat:0,haha:0,tint:null,impact:false,black:0};ACT.forEach(a=>{a.visible=false;a.rest&&a.rest()});
  [wolf,bear,lion].forEach(a=>{a.r.legs.forEach(l=>l.rotation.set(0,0,0));a.r.hd.rotation.set(0,0,0)});eagle.r.wL.rotation.z=eagle.r.wR.rotation.z=0;
  fires.forEach(f=>f.run(0,{base:()=>[0,-99,0],rise:0,life:1,size:0,spread:0,k:0}));fireL.intensity=0;redL.intensity=0;faceL.intensity=0;torchL.forEach(l=>l.intensity=0);hM.rotation.z=hH.rotation.z=0;
  const s=sh.find(s=>t>=s[0]&&t<s[1])||sh[sh.length-1];s[2](t,t-s[0],pr(t,s[0],s[1]));

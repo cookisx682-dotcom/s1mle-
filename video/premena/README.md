@@ -7,6 +7,6 @@ Story: in this town everyone turns into an animal on their 18th birthday. The br
 2. `node r.js cues && python3 audio.py` – music and sound effects → `mix.wav`
 3. `node r.js seg 0 1800 fr` – frames (split into parts to run in parallel)
 4. `python3 vo.py` – places the voice lines from `vo/` → `mix_vo.wav`
-5. `ffmpeg -framerate 30 -i fr/%05d.jpg -i mix_vo.wav -vf tpad=stop_mode=clone:stop_duration=1 -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest premena.mp4`
+5. `ffmpeg -framerate 30 -i fr/%05d.jpg -i mix_vo.wav -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest premena.mp4`
 
 `node r.js at 12.5,50.4` renders test stills to `st/`. Shots, captions and effects are in `main.js`.
